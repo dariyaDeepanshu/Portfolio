@@ -36,7 +36,7 @@ export const stats = [
 ];
 
 export const journey = [
-  { year: "2022", title: "Computer Science", note: "Foundations: algorithms, systems, mathematics." },
+  { year: "2021", title: "Computer Science", note: "Foundations: algorithms, systems, mathematics." },
   { year: "2023", title: "Deep Learning", note: "Neural networks, PyTorch, training pipelines." },
   { year: "2024", title: "Computer Vision", note: "Detection, action recognition, video understanding." },
   { year: "2025", title: "RAG & LLMs", note: "Retrieval-augmented generation, agentic pipelines, evaluation." },
