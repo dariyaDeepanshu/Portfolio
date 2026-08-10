@@ -21,12 +21,16 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Before you deploy — 5-minute checklist
+## Content status
 
-1. **`data/site.ts`** — replace every `TODO`: email, GitHub, LinkedIn, Scholar, and `url` (your final domain — Open Graph and the sitemap use it).
-2. **`data/projects.ts`** — replace the placeholder GitHub links with real repo URLs, and edit the case-study text to match your actual results.
-3. **`public/resume.pdf`** — drop your resume PDF here (the Resume page embeds it).
-4. Adjust the numbers in `stats` and the `journey` timeline in `data/site.ts` if needed.
+All real: contact links, and 5 project case studies (`data/projects.ts`) pulled from the actual
+GitHub repos (DriftModel, Action Recognition, AskWarehouse, FilingsIQ, Dialect-Robust NLP), with
+real benchmark numbers cited from each repo's README/results files. Favicon (`app/icon.svg`) and
+OG image (`app/opengraph-image.tsx`) are generated, no external assets.
+
+Still open: `public/resume.pdf` isn't added yet — `/resume` shows a graceful "coming soon" state
+with email/LinkedIn links instead of a broken embed. Drop a PDF in `public/resume.pdf` and revert
+`app/resume/page.tsx` to embed it (see git history) once ready.
 
 All content lives in `data/` — you should never need to touch a component to update the site.
 
