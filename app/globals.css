@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 250 250 250; /* paper */
+  --fg: 9 9 11; /* ink */
+  --muted: 113 113 122; /* zinc-500 */
+  --line: 228 228 231; /* zinc-200 */
+  --card: 255 255 255;
+  --accent: 37 99 235; /* blue-600 */
+}
+
+.dark {
+  --bg: 9 9 11;
+  --fg: 244 244 245;
+  --muted: 161 161 170; /* zinc-400 */
+  --line: 39 39 42; /* zinc-800 */
+  --card: 24 24 27;
+  --accent: 91 140 255;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: rgb(var(--bg));
+  color: rgb(var(--fg));
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+@layer utilities {
+  .text-muted {
+    color: rgb(var(--muted));
+  }
+  .border-line {
+    border-color: rgb(var(--line));
+  }
+  .bg-card {
+    background-color: rgb(var(--card));
+  }
+  .text-accent {
+    color: rgb(var(--accent));
+  }
+  .bg-accent-solid {
+    background-color: rgb(var(--accent));
+  }
+  /* Glassmorphism surface */
+  .glass {
+    background-color: rgb(var(--card) / 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgb(var(--line) / 0.7);
+  }
+}
+
+/* Scroll reveal (driven by components/reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+::selection {
+  background: rgb(var(--accent) / 0.2);
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
