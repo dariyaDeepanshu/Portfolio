@@ -18,7 +18,7 @@ export const site = {
   focusAreas: ["Computer Vision", "Medical AI", "Large Language Models", "MLOps"],
   email: "deepanshudariya128@gmail.com",
   location: "Guildford, United Kingdom",
-  url: "https://deepanshudariya.dev",
+  url: "https://deepanshudariya.com",
   links: {
     github: "https://github.com/dariyaDeepanshu",
     linkedin: "https://www.linkedin.com/in/deepanshu-dariya-424a64227",
