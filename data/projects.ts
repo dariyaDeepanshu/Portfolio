@@ -13,6 +13,200 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: "aegis-platform",
+    title: "Aegis — Enterprise Agentic AI Platform",
+    summary:
+      "A production-shaped multi-agent platform: a Supervisor decomposes a goal, a Planner turns it into a DAG, and specialist agents execute, critique, and self-correct — grounded in RAG, a knowledge graph, and long-term memory, gated by guardrails and human approval.",
+    tags: ["Multi-Agent", "RAG", "Knowledge Graph", "FastAPI", "Neo4j", "Observability"],
+    featured: true,
+    year: "2026",
+    github: "https://github.com/dariyaDeepanshu/AEGIS-PLATFORM",
+    sections: [
+      {
+        heading: "Problem",
+        body: [
+          "A single-agent chatbot can answer a question; it can't own a goal. Decomposing a task, executing it across specialist tools, catching its own mistakes, and knowing when to stop and ask a human is a fundamentally different system — and most agent demos skip straight past the plumbing that makes that trustworthy: budgets, retries, approval gates, and a full trace of what happened and why.",
+        ],
+      },
+      {
+        heading: "Approach",
+        body: [
+          "A Supervisor classifies the incoming goal and owns the budget; a Planner emits a typed plan as a DAG of steps with dependencies, tool hints, and approval flags; an orchestrator walks the DAG dispatching each node to Research or Coding agents, which retrieve from a RAG corpus and a Neo4j knowledge graph, call sandboxed tools, and write to long-term memory.",
+          "A Critic agent scores every artifact against a rubric and triggers bounded self-correction retries with the critique fed back in; any step flagged `requires_approval` blocks on a human-in-the-loop queue rather than proceeding unsupervised. A Memory agent distills durable facts back into long-term memory and the knowledge graph after each run.",
+          "Every LLM call, tool call, retrieval, and decision is emitted as a span with tokens, cost, and latency attached, feeding a live Runs dashboard. The whole stack runs end-to-end on a laptop with no API keys and no GPU via a deterministic local model provider, then scales to real LLMs, Postgres+pgvector, Redis, Neo4j, and Kafka by flipping environment variables — the same code path, not a separate demo mode.",
+        ],
+      },
+      {
+        heading: "Results",
+        body: [
+          "The full agent loop — Supervisor → Planner → Research/Coding → Critic → Memory, with HITL gates and knowledge-graph writes — runs seeded and observable out of the box: `python -m app.scripts.seed` populates users, docs, the knowledge graph, and prompts, and a posted goal streams through the Runs page live.",
+          "The feature surface (RAG, MCP tool protocol, planning, reflection, observability, cost tracking, prompt versioning, guardrails, RBAC, HITL, evals, knowledge graph) is each mapped to a concrete module rather than left as an architecture diagram with nothing behind it — see the feature map in the repo.",
+        ],
+      },
+      {
+        heading: "What I learned",
+        body: [
+          "The hard part of a multi-agent system isn't getting one agent to call tools — it's the coordination layer: a typed plan DAG, a budget the Supervisor actually enforces, and a Critic that can send work back rather than rubber-stamping it. Making the whole thing runnable with zero external dependencies forced every one of those pieces to be a real, swappable interface instead of a hardcoded call to one provider.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "openincident",
+    title: "OpenIncident — MCP Server Suite for On-Call Debugging",
+    summary:
+      "A production-grade suite of four Model Context Protocol servers — Postgres, observability, runbooks, Kubernetes — behind a gateway enforcing OAuth2, per-user capability policy, rate limits, secret scanning, dry-run mutations, and a hash-chained audit trail.",
+    tags: ["MCP", "Agentic AI", "OAuth2", "Postgres", "Kubernetes", "Security"],
+    featured: true,
+    year: "2026",
+    github: "https://github.com/dariyaDeepanshu/OPENINCIDENT",
+    sections: [
+      {
+        heading: "Problem",
+        body: [
+          "Letting an LLM agent near production systems during an incident is only safe if the tool surface it gets is narrow, audited, and hard to abuse — not \"give the model SQL access\" wrapped in a single-file MCP server. Most MCP repos stop at wrapping one API; the parts that actually matter before a company lets an agent touch production — capability scoping, a tamper-evident audit trail, and safe-by-construction mutations — are usually missing entirely.",
+        ],
+      },
+      {
+        heading: "Approach",
+        body: [
+          "Four MCP servers — `mcp-postgres-safe` (cost-limited read-only SQL with PII column redaction against a real embedded Postgres), `mcp-observability` (Prometheus-shaped metrics and structured log search), `mcp-runbooks` (incident runbooks as searchable resources), and `mcp-k8s-guarded` (pod status/logs always live; restart/scale mutations dry-run by default, requiring an explicit confirmation token and idempotent under retry) — sit behind a single gateway.",
+          "The gateway (`opincident-gateway`) enforces OAuth2 client-credentials auth, per-user capability policy, token-bucket rate limits, outbound secret scanning, OpenTelemetry tracing, and a hash-chained audit log, spawning each server as a stdio subprocess and re-exposing every tool with a hand-written schema rather than a generic passthrough.",
+          "A threat model with a live, runnable prompt-injection demo shows an agent that fully obeys a poisoned log line getting blocked twice at the tool layer (destructive SQL rejected, PII table denied) plus a separate block on a credential smuggled through tool arguments.",
+        ],
+      },
+      {
+        heading: "Results",
+        body: [
+          "91 tests passing across the workspace against real backends (real Postgres, real SQLite/FTS5, a real hash-chained audit log) — not mocks — including an end-to-end gateway suite driving real HTTP with a real bearer token, and a standalone MCP conformance suite passing 9/9 checks against all four real servers.",
+          "A ten-scenario evaluation with a real local tool-calling agent (Qwen2.5-7B-Instruct via Ollama) went from 5/10 incidents solved unaided to 6/10 solved with full MCP tool access, zero hallucinated tool calls across 51 total calls. Two measured experiments: a concise-but-complete tool description beat both a one-liner and the most detailed variant on correct-invocation rate; a structured error with an actionable hint took recovery from 40% to 100% on the same underlying failure.",
+        ],
+      },
+      {
+        heading: "What I learned",
+        body: [
+          "Tool schemas are the actual API surface an agent operates against — hand-writing them instead of passing through a generic wrapper is what makes capability scoping enforceable at all. And a security story is only convincing when it's a runnable demo that shows the attack actually getting blocked, not a paragraph describing a mitigation.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "creditlens",
+    title: "CreditLens — Cost-Sensitive Credit-Risk Decisioning",
+    summary:
+      "A loan-default risk platform that optimises expected profit per applicant instead of AUC — calibrating probabilities, auditing for disparate impact, and monitoring drift against a temporal, leakage-audited pipeline.",
+    tags: ["Credit Risk", "Fairness", "MLflow", "Feast", "SHAP", "Drift Monitoring"],
+    featured: true,
+    year: "2026",
+    github: "https://github.com/dariyaDeepanshu/CREDITLENS",
+    sections: [
+      {
+        heading: "Problem",
+        body: [
+          "Tabular data, imbalanced classes, a business decision at the end, and regulators watching is the most common shape of real-world ML work — and most treatments of it stop at a leaderboard metric. A model that reports a great AUC but is deployed at a 0.5 threshold, unaudited for disparate impact, and untested against a leakage bug isn't a decisioning system; it's a benchmark score.",
+        ],
+      },
+      {
+        heading: "Approach",
+        body: [
+          "A point-in-time windowed feature pipeline (DuckDB SQL over Polars/Arrow, not naive pandas groupby) feeds a Feast feature store, with a temporal train/test split rather than a random one and a leakage audit that found and fixed a real point-in-time bug — with mechanical enforcement in CI so a disallowed column reaching the model fails the build, not just the doc.",
+          "Three baselines that mean something — base rate, an 8-feature logistic, and a WoE + logistic scorecard with real IV screening and correlation pruning — precede a LightGBM/CatBoost champion (Optuna-tuned, MLflow-tracked), whose probabilities are then calibrated (isotonic/Platt, fit on validation only) and fed into a cost-sensitive decision threshold with a closed-form profit-optimal solution.",
+          "A Fairlearn audit tests one mitigation and measures its actual accuracy cost rather than declaring victory; a FastAPI decision service returns SHAP top-3 adverse-action reason codes on every response (a real legal requirement in lending); and a 12-month simulated production stream with an income-reporting shift, a bureau-score recalibration, and a new region category exercises PSI/KS drift detection and an automated retrain trigger.",
+        ],
+      },
+      {
+        heading: "Results",
+        body: [
+          "The champion model beats the strongest baseline (the WoE scorecard banks actually use) by only +0.0039 AUC — the modelling wasn't the lever. Calibrating probabilities and picking the profit-optimal threshold (t* = margin/(margin+LGD) ≈ 0.118, nowhere near 0.5) turned the decision policy from losing money on net to earning cu 10,018 per applicant in expected margin.",
+          "The unscreened WoE scorecard scores worse than the plain 8-feature logistic baseline — a genuine negative finding kept in the model card rather than dropped. `tests/test_train_serve_skew.py` proves Feast's historical and online retrieval reproduce the same `build_features()` output exactly, not just assumes they do.",
+        ],
+      },
+      {
+        heading: "What I learned",
+        body: [
+          "In a regulated tabular-ML setting, the decision layer — calibration and a cost-sensitive threshold — moved more real-world value than any model architecture choice did. A leakage bug with an almost-invisible AUC impact was still worth catching and documenting, because the lesson generalises even when that one instance barely moved the number.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "clausecraft",
+    title: "ClauseCraft — Fine-Tuned Contract Clause Extraction",
+    summary:
+      "A fine-tuned 7B open model extracting 41 CUAD clause categories from commercial contracts into validated structured JSON, benchmarked against frontier-proxy, zero-shot, regex, and extractive baselines with a full fine-tune-vs-API cost/accuracy breakeven analysis.",
+    tags: ["LLM Fine-Tuning", "LoRA", "DPO", "CUAD", "vLLM", "Contract Analysis"],
+    featured: true,
+    year: "2026",
+    github: "https://github.com/dariyaDeepanshu/CLAUSE-CRAFT",
+    sections: [
+      {
+        heading: "Problem",
+        body: [
+          "Extracting 41 clause categories from commercial contracts into structured data is exactly the kind of task teams reach for a frontier API for, without ever measuring whether a fine-tuned open model would get most of the accuracy at a fraction of the per-document cost. That's a cost/accuracy tradeoff, not a foregone conclusion — and it's only worth trusting if every number behind it is real and reproducible.",
+        ],
+      },
+      {
+        heading: "Approach",
+        body: [
+          "A 7B open model is fine-tuned via LoRA SFT and then DPO on CUAD contract data, benchmarked against a local frontier-proxy model, a zero-shot small-model baseline, a regex heuristic baseline, and a DeBERTa extractive baseline — with every hyperparameter recorded in `training/configs/*.yaml` and every adapter's wall-clock training time logged alongside it.",
+          "A governance pass runs a contamination check against the eval set and a general-capability (forgetting) probe comparing the base and fine-tuned model, so a clause-extraction accuracy gain can't silently come from data leakage or a model that lost general competence to get there. `notebooks/breakeven.py` turns serving latency/throughput benchmarks (via vLLM) into an explicit fine-tune-vs-API cost model.",
+          "The repo is explicit about its own limits: every number is measured on a single RTX 4000 Ada (20GB) GPU, and any run that hasn't completed is marked `TBD` in the results table rather than filled in with a plausible-looking placeholder.",
+        ],
+      },
+      {
+        heading: "Results",
+        body: [
+          "A full five-way comparison — regex, frontier-proxy zero-shot, frontier-proxy few-shot+schema, base 7B zero-shot, and the fine-tuned (SFT+DPO) 7B — runs through the same `eval/harness.py` scoring path, with the cost model in `docs/cost_model.md` and the breakeven chart making the fine-tune-vs-API decision an explicit, inspectable calculation rather than a claimed headline number.",
+        ],
+      },
+      {
+        heading: "What I learned",
+        body: [
+          "A fine-tune-vs-API decision is only trustworthy if it's backed by a governance check that rules out contamination and capability loss — an accuracy gain without those checks could just as easily be leakage. Being upfront about `TBD` where a run genuinely hasn't finished, instead of estimating a number, is what makes the rest of the table worth trusting.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "triageflow",
+    title: "TriageFlow — Versioned Support-Triage Infrastructure",
+    summary:
+      "A self-hosted n8n stack for AI support triage — ingest, classify, draft a grounded reply, and require human approval before sending — built as workflows-as-code: linted, tested, and deployed by CI rather than a screenshot of a canvas.",
+    tags: ["n8n", "Agentic AI", "RAG", "CI/CD", "Grafana", "Workflow Automation"],
+    featured: false,
+    year: "2026",
+    github: "https://github.com/dariyaDeepanshu/TRIAGE-FLOW",
+    sections: [
+      {
+        heading: "Problem",
+        body: [
+          "n8n automation projects are usually shown as a screenshot of a canvas, which tells a reviewer nothing about engineering judgement — no idempotency, no retry policy, no way to know if the workflow behaves the same after a redeploy. Support triage specifically has real failure modes (duplicate tickets, a malformed inbound payload, an LLM outage mid-draft) that a canvas screenshot can't demonstrate handling.",
+        ],
+      },
+      {
+        heading: "Approach",
+        body: [
+          "Support requests from email, a web form, and Slack are ingested idempotently, deduplicated, schema-validated and classified with one retry on failure, enriched, and drafted into a grounded reply by a retrieval service reached through a custom TypeScript n8n node — then held for human approval in Slack before anything sends. Every step chains `retryOnFail` and a `settings.errorWorkflow` into exponential backoff, a dead-letter queue, and a Slack alert.",
+          "The entire workflow set lives in git as JSON exports generated by `scripts/gen-workflows.js`, checked by a custom linter that verifies every node has error handling, retry policy on I/O nodes, and no hardcoded secrets, and deployed to a running n8n instance by a two-pass script that resolves cross-workflow references to real ids. CI lints, checks for generator drift, runs both packages' test suites, and deploys on merge to main.",
+          "Five chaos drills (killed worker, LLM outage, malformed input, oversized attachment, prompt injection) are documented, two of them run against live code — one of which found and fixed a real bug where malformed JSON returned a 500 instead of a 400. A 200-ticket synthetic evaluation harness and an ROI calculator both state upfront, explicitly, what their numbers do and don't prove.",
+        ],
+      },
+      {
+        heading: "Results",
+        body: [
+          "The custom n8n node builds, lints, and passes 9 tests; the RAG/classification service passes 17, including a regression test for the bug the chaos drills caught; the workflow linter is verified against both the real workflows and a deliberately broken fixture; `tests/idempotency.test.js` replays the same webhook 5× against a running stack and asserts exactly one ticket row and exactly one send.",
+          "The repo draws an explicit line between what's real and verified (the node, the service, the linter, the two-pass deploy script, the Postgres schema and Grafana dashboard, the eval harness) and what's a template needing real credentials and a real CRM endpoint before going live — stated directly rather than left for a reviewer to discover.",
+        ],
+      },
+      {
+        heading: "What I learned",
+        body: [
+          "Treating n8n workflows as versioned, linted, CI-deployed artifacts — not a canvas you edit in place — is what turns a low-code demo into something with the same guarantees as a tested service. A chaos drill that actually runs against live code and finds a real bug is worth more than five drills only described in a doc.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "drift-ai",
     title: "Drift-Aware Medical AI",
     summary:
