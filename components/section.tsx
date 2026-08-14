@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { KineticText } from "@/components/kinetic-text";
 
 export function Section({
   eyebrow,
@@ -17,8 +18,8 @@ export function Section({
         {eyebrow}
       </p>
       {title && (
-        <h2 className="font-display mt-4 max-w-3xl text-3xl font-semibold tracking-tight sm:text-5xl">
-          {title}
+        <h2 className="font-display mt-4 max-w-3xl text-[clamp(1.9rem,5vw,3.25rem)] font-semibold leading-[1.08] tracking-tight text-balance">
+          <KineticText text={title} />
         </h2>
       )}
       <div className="mt-10 sm:mt-14">{children}</div>

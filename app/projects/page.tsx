@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { Section } from "@/components/section";
-import { Reveal } from "@/components/reveal";
-import { ProjectCard } from "@/components/project-card";
+import { ProjectGrid } from "@/components/project-grid";
 import { projects } from "@/data/projects";
 
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "AI projects across medical imaging, video recognition, RAG, and NLP.",
+    "AI projects across medical imaging, video recognition, RAG, agentic systems, and NLP.",
 };
 
 export default function ProjectsPage() {
@@ -17,13 +16,7 @@ export default function ProjectsPage() {
         eyebrow="projects"
         title="From research idea to running system."
       >
-        <div className="grid gap-6 md:grid-cols-2">
-          {projects.map((p, i) => (
-            <Reveal key={p.slug} delay={i * 70}>
-              <ProjectCard project={p} />
-            </Reveal>
-          ))}
-        </div>
+        <ProjectGrid projects={projects} />
       </Section>
     </div>
   );

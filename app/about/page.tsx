@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Section } from "@/components/section";
 import { Reveal } from "@/components/reveal";
 import { site } from "@/data/site";
@@ -41,7 +42,7 @@ export default function AboutPage() {
             </div>
           </Reveal>
           <Reveal delay={120}>
-            <aside className="glass h-fit rounded-2xl p-6">
+            <aside className="gradient-border glass h-fit rounded-2xl p-6">
               <h3 className="font-mono text-xs uppercase tracking-widest text-muted">
                 Currently
               </h3>
@@ -63,6 +64,13 @@ export default function AboutPage() {
                   {site.location}
                 </li>
               </ul>
+              <Link
+                href="/experience"
+                data-cursor="link"
+                className="mt-5 inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+              >
+                Full experience & education →
+              </Link>
             </aside>
           </Reveal>
         </div>

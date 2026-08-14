@@ -26,6 +26,21 @@ export const site = {
   },
 };
 
+export const nav = [
+  { href: "/about", label: "About" },
+  { href: "/experience", label: "Experience" },
+  { href: "/skills", label: "Skills" },
+  { href: "/projects", label: "Projects" },
+  { href: "/writing", label: "Writing" },
+  { href: "/contact", label: "Contact" },
+];
+
+// Reachable via footer / command palette rather than the primary nav.
+export const secondaryNav = [
+  { href: "/resume", label: "Resume" },
+  { href: "/credentials", label: "Credentials" },
+];
+
 export const stats = [
   { value: 5, suffix: "+", label: "Major projects" },
   { value: 9, suffix: "", label: "Public repositories" },

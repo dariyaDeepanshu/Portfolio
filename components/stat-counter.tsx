@@ -46,10 +46,10 @@ export function StatCounter({
   }, [value]);
 
   return (
-    <div ref={ref} className="border-l border-line pl-4">
-      <p className="font-display text-4xl font-semibold tabular-nums sm:text-5xl">
+    <div ref={ref}>
+      <p className="font-display gradient-text text-4xl font-semibold tabular-nums sm:text-5xl">
         {display}
-        <span className="text-accent">{suffix}</span>
+        {suffix}
       </p>
       <p className="mt-1 font-mono text-xs uppercase tracking-widest text-muted">
         {label}

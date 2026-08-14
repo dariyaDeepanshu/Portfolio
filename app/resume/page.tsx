@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Linkedin, Mail } from "lucide-react";
 import { Section } from "@/components/section";
+import { Magnetic } from "@/components/magnetic";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -21,20 +22,26 @@ export default function ResumePage() {
           below.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <a
-            href={`mailto:${site.email}`}
-            className="inline-flex items-center gap-2 rounded-xl bg-accent-solid px-5 py-3 text-sm font-medium text-white transition-transform hover:-translate-y-0.5"
-          >
-            <Mail size={16} /> Email me
-          </a>
-          <a
-            href={site.links.linkedin}
-            target="_blank"
-            rel="noreferrer"
-            className="glass inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-medium transition-transform hover:-translate-y-0.5"
-          >
-            <Linkedin size={16} /> Connect on LinkedIn
-          </a>
+          <Magnetic>
+            <a
+              href={`mailto:${site.email}`}
+              data-cursor="link"
+              className="inline-flex items-center gap-2 rounded-xl bg-accent-solid px-5 py-3 text-sm font-medium text-white"
+            >
+              <Mail size={16} /> Email me
+            </a>
+          </Magnetic>
+          <Magnetic>
+            <a
+              href={site.links.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              data-cursor="link"
+              className="glass inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-medium"
+            >
+              <Linkedin size={16} /> Connect on LinkedIn
+            </a>
+          </Magnetic>
         </div>
       </Section>
     </div>

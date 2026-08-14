@@ -9,15 +9,17 @@
   --line: 228 228 231; /* zinc-200 */
   --card: 255 255 255;
   --accent: 37 99 235; /* blue-600 */
+  --accent-2: 168 85 247; /* violet-500 */
 }
 
 .dark {
-  --bg: 9 9 11;
-  --fg: 244 244 245;
+  --bg: 4 4 6; /* near-true black */
+  --fg: 250 250 250;
   --muted: 161 161 170; /* zinc-400 */
   --line: 39 39 42; /* zinc-800 */
-  --card: 24 24 27;
+  --card: 18 18 21;
   --accent: 91 140 255;
+  --accent-2: 217 119 250; /* fuchsia-400 */
 }
 
 html {
@@ -28,6 +30,31 @@ body {
   background-color: rgb(var(--bg));
   color: rgb(var(--fg));
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Custom cursor active — hide the native one on fine-pointer devices only
+   (components/cursor.tsx toggles this class; never set server-side). */
+body.has-custom-cursor,
+body.has-custom-cursor a,
+body.has-custom-cursor button {
+  cursor: none;
+}
+
+/* Thin, theme-aware scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--line));
+  border-radius: 999px;
+  border: 2px solid rgb(var(--bg));
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--muted));
 }
 
 @layer utilities {
@@ -53,6 +80,53 @@ body {
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgb(var(--line) / 0.7);
   }
+  /* Two-stop accent gradient, for text or backgrounds */
+  .gradient-text {
+    background-image: linear-gradient(
+      100deg,
+      rgb(var(--accent)),
+      rgb(var(--accent-2))
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .gradient-text-animate {
+    animation: gradient-pan 6s ease infinite;
+  }
+  .bg-accent-gradient {
+    background-image: linear-gradient(
+      100deg,
+      rgb(var(--accent)),
+      rgb(var(--accent-2))
+    );
+  }
+  /* 1px gradient ring around a card, layered via mask so the fill stays transparent */
+  .gradient-border {
+    position: relative;
+  }
+  .gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      rgb(var(--accent) / 0.7),
+      rgb(var(--accent-2) / 0.7)
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
 }
 
 /* Scroll reveal (driven by components/reveal.tsx) */
@@ -67,12 +141,32 @@ body {
 }
 
 ::selection {
-  background: rgb(var(--accent) / 0.2);
+  background: rgb(var(--accent) / 0.25);
 }
 
 :focus-visible {
   outline: 2px solid rgb(var(--accent));
   outline-offset: 2px;
+}
+
+@keyframes gradient-pan {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

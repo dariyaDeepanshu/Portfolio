@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Github } from "lucide-react";
 import { projects, getProject } from "@/data/projects";
 import { Reveal } from "@/components/reveal";
+import { KineticText } from "@/components/kinetic-text";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -31,6 +32,7 @@ export default async function ProjectPage({ params }: Props) {
     <article className="mx-auto max-w-3xl px-4 pb-24 pt-32">
       <Link
         href="/projects"
+        data-cursor="link"
         className="inline-flex items-center gap-2 font-mono text-xs text-muted transition-colors hover:text-accent"
       >
         <ArrowLeft size={14} /> all projects
@@ -38,8 +40,8 @@ export default async function ProjectPage({ params }: Props) {
 
       <header className="mt-8">
         <p className="font-mono text-xs text-accent">{project.year}</p>
-        <h1 className="font-display mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
-          {project.title}
+        <h1 className="font-display mt-3 text-[clamp(2rem,6vw,3.75rem)] font-semibold leading-[1.05] tracking-tight text-balance">
+          <KineticText text={project.title} />
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-muted">
           {project.summary}
@@ -59,6 +61,7 @@ export default async function ProjectPage({ params }: Props) {
             href={project.github}
             target="_blank"
             rel="noreferrer"
+            data-cursor="link"
             className="glass mt-8 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-transform hover:-translate-y-0.5"
           >
             <Github size={15} /> View source

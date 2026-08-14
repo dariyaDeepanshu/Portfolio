@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Github, Linkedin, Mail, MapPin, GraduationCap } from "lucide-react";
 import { Section } from "@/components/section";
+import { TiltCard } from "@/components/tilt-card";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -48,25 +49,27 @@ export default function ContactPage() {
       >
         <div className="grid gap-4 sm:grid-cols-2">
           {channels.map(({ icon: Icon, label, value, href }) => (
-            <a
-              key={label}
-              href={href}
-              target={href.startsWith("mailto:") ? undefined : "_blank"}
-              rel="noreferrer"
-              className="glass group flex items-center gap-4 rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_50px_-20px_rgb(var(--accent)/0.3)]"
-            >
-              <span className="rounded-xl border border-line p-3 text-muted transition-colors group-hover:border-transparent group-hover:bg-accent-solid group-hover:text-white">
-                <Icon size={18} />
-              </span>
-              <span>
-                <span className="block font-mono text-xs uppercase tracking-widest text-muted">
-                  {label}
+            <TiltCard key={label}>
+              <a
+                href={href}
+                target={href.startsWith("mailto:") ? undefined : "_blank"}
+                rel="noreferrer"
+                data-cursor="link"
+                className="glass group flex items-center gap-4 rounded-2xl p-5 transition-shadow duration-300 hover:shadow-[0_16px_50px_-20px_rgb(var(--accent)/0.3)]"
+              >
+                <span className="rounded-xl border border-line p-3 text-muted transition-colors group-hover:border-transparent group-hover:bg-accent-solid group-hover:text-white">
+                  <Icon size={18} />
                 </span>
-                <span className="mt-0.5 block text-sm font-medium">
-                  {value}
+                <span>
+                  <span className="block font-mono text-xs uppercase tracking-widest text-muted">
+                    {label}
+                  </span>
+                  <span className="mt-0.5 block text-sm font-medium">
+                    {value}
+                  </span>
                 </span>
-              </span>
-            </a>
+              </a>
+            </TiltCard>
           ))}
         </div>
         <p className="mt-8 inline-flex items-center gap-2 font-mono text-xs text-muted">
