@@ -1,66 +1,77 @@
-# Deepanshu Dariya — AI Engineer Portfolio
+# Deepanshu Dariya — AI / ML Engineer portfolio
 
-A minimal, near-monochrome portfolio with a blue accent, glassmorphism, huge typography, and a subtle interactive neural-network hero. Built with Next.js 15 (App Router), TypeScript, and Tailwind CSS.
+A classic, recruiter-friendly portfolio: clean layout, restrained motion, and
+detailed engineering case studies. Built with Next.js 15 (App Router),
+TypeScript, and Tailwind CSS.
 
-## Phase 1 — included and working
+## What's here
 
-- Full-screen hero with typing animation and interactive neural-network canvas
-- Home (journey timeline, animated stat counters, featured projects)
-- About, Skills (interactive cards), Projects, Resume (embedded PDF viewer), Contact
-- **Individual project case-study pages** at `/projects/[slug]` (a Phase 2 item, already done — driven entirely by `data/projects.ts`)
-- Dark mode: system-aware, remembered, smooth transition (`next-themes`)
-- Fully responsive, keyboard accessible, `prefers-reduced-motion` respected
-- SEO: per-page metadata, Open Graph tags, `sitemap.xml`, `robots.txt`
+- **Home** — hero, headline stats, featured work, trajectory, toolkit preview, hiring CTA
+- **Projects** — filterable index of 10 projects, each with a full case study at `/projects/[slug]`
+- **Case studies** — reading-progress bar, sticky in-page table of contents with
+  active-section tracking, "key numbers" metric grid, grouped tech stack, and a
+  Problem → Approach → Architecture → Results → Takeaways narrative
+- **About** — bio, education (India B.Tech + UK MSc), working principles
+- **Skills** — grouped by what the tools do
+- **Résumé** — on-page, print-optimised résumé (`Print → Save as PDF`) plus a PDF download
+- **Contact** — direct channels
+- Light/dark theme (system-aware, remembered), fully responsive, keyboard
+  accessible, `prefers-reduced-motion` respected
+- SEO: per-page metadata, Open Graph tags + generated OG image, generated favicon,
+  JSON-LD `Person` schema, `sitemap.xml`, `robots.txt`
+
+## Effects — kept light on purpose
+
+- The old canvas/neural-network hero and typing animation were removed.
+- Scroll reveal is a single `IntersectionObserver` per element, disconnected
+  after firing, triggering ~300px early so the fade completes off-screen (no
+  flash on fast scroll). Fully disabled under `prefers-reduced-motion`.
+- The reading-progress bar uses one passive, `requestAnimationFrame`-throttled
+  scroll listener.
 
 ## Run locally
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:3000
+npm run build && npm run start
 ```
 
-Open http://localhost:3000.
+## Editing content
 
-## Content status
+All content lives in `data/` — you should never need to touch a component:
 
-All real: contact links, and 5 project case studies (`data/projects.ts`) pulled from the actual
-GitHub repos (DriftModel, Action Recognition, AskWarehouse, FilingsIQ, Dialect-Robust NLP), with
-real benchmark numbers cited from each repo's README/results files. Favicon (`app/icon.svg`) and
-OG image (`app/opengraph-image.tsx`) are generated, no external assets.
+| File | What it holds |
+|---|---|
+| `data/site.ts` | Name, role, links, availability, stats, education, trajectory |
+| `data/projects.ts` | Every project + its full case study (metrics, stack, sections) |
+| `data/skills.ts` | Skill groups and working principles |
 
-Still open: `public/resume.pdf` isn't added yet — `/resume` shows a graceful "coming soon" state
-with email/LinkedIn links instead of a broken embed. Drop a PDF in `public/resume.pdf` and revert
-`app/resume/page.tsx` to embed it (see git history) once ready.
+### Before deploying — checklist
 
-All content lives in `data/` — you should never need to touch a component to update the site.
+1. **`data/site.ts`** — set `url` to your real domain (used by Open Graph, the OG
+   image, canonical URLs, and the sitemap). Double-check `email` and `links`.
+2. **`public/resume.pdf`** — drop your PDF here so the Résumé page's *Download PDF*
+   button works. Until then, the *Print / Save as PDF* button prints the on-page
+   résumé.
+3. Review the numbers in `stats` and every project's `metrics` — they should match
+   what your GitHub READMEs actually claim.
+4. Add real `period` dates to `education` if you want exact years shown.
 
 ## Deploy to Vercel
 
-1. Push this folder to a GitHub repository.
-2. Go to vercel.com → **Add New → Project** → import the repo.
-3. Vercel auto-detects Next.js. Click **Deploy**. Done.
-4. Add your custom domain under Project → Settings → Domains, then update `url` in `data/site.ts` and redeploy.
-
-## Roadmap (Phases 2–4)
-
-| Phase | Item | How to add it here |
-|---|---|---|
-| 2 | Research / Experience / Certifications / Publications pages | Copy the pattern of `app/about/page.tsx` + a new file in `data/` |
-| 2 | Blog with MDX | `npm i @next/mdx`, add `app/blog/`, put posts in `content/blog/` |
-| 3 | Framer Motion | `npm i framer-motion`, swap `components/reveal.tsx` internals for `motion.div` — the API of `<Reveal>` stays the same so no page changes |
-| 3 | Search | Client-side index over `data/*` first; Pagefind or Algolia later |
-| 3 | Analytics | `npm i @vercel/analytics` or add the Plausible script in `app/layout.tsx` |
-| 3 | GitHub Actions | CI that runs `npm run build` on pull requests |
-| 4 | Contact form | Resend + a route handler at `app/api/contact/route.ts` |
-| 4 | RAG chatbot + live AI demos | Separate FastAPI service (LangChain + FAISS over your `data/` and blog content), deployed on Render/Railway/HF Spaces; the Next.js app calls it from a chat widget |
-| 4 | Lighthouse 95+ | Already close: static pages, system fonts fallback, no heavy JS. Audit after adding images (`next/image` everywhere) |
+1. Push to a GitHub repo.
+2. vercel.com → **Add New → Project** → import the repo → **Deploy** (Next.js is auto-detected).
+3. Add your custom domain, then update `url` in `data/site.ts` and redeploy.
 
 ## Structure
 
 ```
-app/            pages (App Router)
+app/                pages (App Router) + icon.tsx + opengraph-image.tsx
   projects/[slug]/   dynamic case-study pages
-components/     navbar, footer, neural canvas, typing text, counters, cards
-data/           ALL content: site info, projects, skills, journey, stats
-public/         resume.pdf, images, favicon
+components/          navbar, footer, section, reveal, reading-progress,
+                    case-nav, project-card/-filter, stat-counter, theme-toggle
+data/               all content
+lib/                small helpers (slugify)
+public/             resume.pdf (add this), images
 ```

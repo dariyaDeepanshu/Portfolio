@@ -3,63 +3,45 @@
 @tailwind utilities;
 
 :root {
-  --bg: 250 250 250; /* paper */
-  --fg: 9 9 11; /* ink */
-  --muted: 113 113 122; /* zinc-500 */
-  --line: 228 228 231; /* zinc-200 */
+  --bg: 255 255 255;
+  --bg-subtle: 248 250 252; /* slate-50 */
+  --fg: 15 23 42; /* slate-900 */
+  --muted: 71 85 105; /* slate-600 */
+  --faint: 100 116 139; /* slate-500 */
+  --line: 226 232 240; /* slate-200 */
   --card: 255 255 255;
-  --accent: 37 99 235; /* blue-600 */
-  --accent-2: 168 85 247; /* violet-500 */
+  --accent: 29 78 216; /* blue-700 */
+  --accent-fg: 255 255 255;
 }
 
 .dark {
-  --bg: 4 4 6; /* near-true black */
-  --fg: 250 250 250;
-  --muted: 161 161 170; /* zinc-400 */
-  --line: 39 39 42; /* zinc-800 */
-  --card: 18 18 21;
-  --accent: 91 140 255;
-  --accent-2: 217 119 250; /* fuchsia-400 */
+  --bg: 11 17 32; /* deep navy */
+  --bg-subtle: 17 24 39;
+  --fg: 226 232 240;
+  --muted: 148 163 184; /* slate-400 */
+  --faint: 100 116 139;
+  --line: 30 41 59; /* slate-800 */
+  --card: 17 24 39;
+  --accent: 96 165 250; /* blue-400 */
+  --accent-fg: 15 23 42;
 }
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background-color: rgb(var(--bg));
   color: rgb(var(--fg));
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-/* Custom cursor active — hide the native one on fine-pointer devices only
-   (components/cursor.tsx toggles this class; never set server-side). */
-body.has-custom-cursor,
-body.has-custom-cursor a,
-body.has-custom-cursor button {
-  cursor: none;
-}
-
-/* Thin, theme-aware scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgb(var(--line));
-  border-radius: 999px;
-  border: 2px solid rgb(var(--bg));
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--muted));
 }
 
 @layer utilities {
   .text-muted {
     color: rgb(var(--muted));
+  }
+  .text-faint {
+    color: rgb(var(--faint));
   }
   .border-line {
     border-color: rgb(var(--line));
@@ -67,106 +49,63 @@ body.has-custom-cursor button {
   .bg-card {
     background-color: rgb(var(--card));
   }
+  .bg-subtle {
+    background-color: rgb(var(--bg-subtle));
+  }
   .text-accent {
     color: rgb(var(--accent));
   }
   .bg-accent-solid {
     background-color: rgb(var(--accent));
   }
-  /* Glassmorphism surface */
-  .glass {
-    background-color: rgb(var(--card) / 0.6);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgb(var(--line) / 0.7);
+  .text-accent-fg {
+    color: rgb(var(--accent-fg));
   }
-  /* Two-stop accent gradient, for text or backgrounds */
-  .gradient-text {
-    background-image: linear-gradient(
-      100deg,
-      rgb(var(--accent)),
-      rgb(var(--accent-2))
-    );
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .gradient-text-animate {
-    animation: gradient-pan 6s ease infinite;
-  }
-  .bg-accent-gradient {
-    background-image: linear-gradient(
-      100deg,
-      rgb(var(--accent)),
-      rgb(var(--accent-2))
-    );
-  }
-  /* 1px gradient ring around a card, layered via mask so the fill stays transparent */
-  .gradient-border {
-    position: relative;
-  }
-  .gradient-border::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(
-      135deg,
-      rgb(var(--accent) / 0.7),
-      rgb(var(--accent-2) / 0.7)
-    );
-    -webkit-mask: linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-  .text-balance {
-    text-wrap: balance;
+  .ring-accent {
+    --tw-ring-color: rgb(var(--accent));
   }
 }
 
-/* Scroll reveal (driven by components/reveal.tsx) */
+/* ---- Scroll reveal: short, calm, GPU-cheap ---- */
 .reveal {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transform: translateY(10px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  will-change: opacity, transform;
 }
 .reveal.is-visible {
   opacity: 1;
   transform: none;
+  will-change: auto;
+}
+
+/* ---- Reading progress bar (project case studies) ---- */
+.progress-bar {
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progress, 0));
+  transition: transform 0.1s linear;
 }
 
 ::selection {
-  background: rgb(var(--accent) / 0.25);
+  background: rgb(var(--accent) / 0.18);
 }
 
 :focus-visible {
   outline: 2px solid rgb(var(--accent));
   outline-offset: 2px;
+  border-radius: 2px;
 }
 
-@keyframes gradient-pan {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
+/* Subtle underline animation for text links */
+.link-underline {
+  background-image: linear-gradient(rgb(var(--accent)), rgb(var(--accent)));
+  background-size: 0% 1.5px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.3s ease;
 }
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+.link-underline:hover {
+  background-size: 100% 1.5px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -174,8 +113,11 @@ body.has-custom-cursor button {
     scroll-behavior: auto;
   }
   .reveal {
-    opacity: 1;
-    transform: none;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .progress-bar {
     transition: none;
   }
   *,
@@ -184,5 +126,30 @@ body.has-custom-cursor button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---- Print: the /resume page becomes a clean one/two-pager ---- */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+  .print-container {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  a {
+    color: #000 !important;
+    text-decoration: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

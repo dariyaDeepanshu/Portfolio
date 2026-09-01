@@ -10,18 +10,16 @@ export function ThemeToggle() {
 
   useEffect(() => setMounted(true), []);
 
-  if (!mounted) {
-    return <div className="h-8 w-8" aria-hidden />;
-  }
+  if (!mounted) return <div className="h-9 w-9" aria-hidden />;
 
   const dark = resolvedTheme === "dark";
   return (
     <button
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={() => setTheme(dark ? "light" : "dark")}
-      className="rounded-lg p-1.5 text-muted transition-colors hover:text-[rgb(var(--fg))]"
+      className="grid h-9 w-9 place-items-center rounded-md text-muted transition-colors hover:bg-subtle hover:text-[rgb(var(--fg))]"
     >
-      {dark ? <Sun size={18} /> : <Moon size={18} />}
+      {dark ? <Sun size={17} /> : <Moon size={17} />}
     </button>
   );
 }

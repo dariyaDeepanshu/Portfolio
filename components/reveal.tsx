@@ -1,38 +1,55 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "framer-motion";
-import type { ReactNode } from "react";
+import { createElement, useEffect, useRef, type ReactNode } from "react";
 
-const variantMap: Record<string, Variants> = {
-  up: { hidden: { opacity: 0, y: 24 }, visible: { opacity: 1, y: 0 } },
-  scale: { hidden: { opacity: 0, scale: 0.94 }, visible: { opacity: 1, scale: 1 } },
-  left: { hidden: { opacity: 0, x: -24 }, visible: { opacity: 1, x: 0 } },
-};
-
-/** Animates content into view on scroll. Respects prefers-reduced-motion. */
+/**
+ * Fades content up ~10px as it enters the viewport, once.
+ * Cheap: one IntersectionObserver per element, disconnected after firing.
+ * Fully disabled under prefers-reduced-motion (see globals.css).
+ */
 export function Reveal({
   children,
   className = "",
   delay = 0,
-  variant = "up",
+  as = "div",
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
-  variant?: keyof typeof variantMap;
+  as?: "div" | "li" | "section" | "article";
 }) {
-  const reduced = useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
 
-  return (
-    <motion.div
-      className={className}
-      initial={reduced ? "visible" : "hidden"}
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
-      variants={variantMap[variant]}
-      transition={{ duration: 0.7, delay: delay / 1000, ease: [0.16, 1, 0.3, 1] }}
-    >
-      {children}
-    </motion.div>
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // Reveal anything already within ~one viewport of the fold at mount.
+    if (el.getBoundingClientRect().top < window.innerHeight * 1.4) {
+      el.classList.add("is-visible");
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry], obs) => {
+        // Fires ~300px early (rootMargin) so the fade finishes before it's on screen,
+        // and also covers the case where it was scrolled past before firing.
+        if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
+          el.classList.add("is-visible");
+          obs.disconnect();
+        }
+      },
+      { rootMargin: "300px 0px 300px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return createElement(
+    as,
+    {
+      ref,
+      className: `reveal ${className}`,
+      style: delay ? { transitionDelay: `${delay}ms` } : undefined,
+    },
+    children
   );
 }

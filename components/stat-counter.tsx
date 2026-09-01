@@ -13,33 +13,32 @@ export function StatCounter({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [display, setDisplay] = useState(0);
-  const started = useRef(false);
+  const done = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setDisplay(value);
+      return;
+    }
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting || started.current) return;
-          started.current = true;
-          if (reduced) {
-            setDisplay(value);
-            return;
-          }
-          const duration = 1200;
-          const start = performance.now();
-          const tick = (now: number) => {
-            const t = Math.min((now - start) / duration, 1);
-            const eased = 1 - Math.pow(1 - t, 3);
-            setDisplay(Math.round(eased * value));
-            if (t < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        });
+      ([entry], obs) => {
+        if (!entry.isIntersecting || done.current) return;
+        done.current = true;
+        obs.disconnect();
+        const duration = 900;
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          setDisplay(Math.round(eased * value));
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
       },
-      { threshold: 0.4 }
+      { threshold: 0.5 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -47,13 +46,11 @@ export function StatCounter({
 
   return (
     <div ref={ref}>
-      <p className="font-display gradient-text text-4xl font-semibold tabular-nums sm:text-5xl">
+      <p className="text-3xl font-semibold tabular-nums tracking-tightish sm:text-4xl">
         {display}
-        {suffix}
+        <span className="text-accent">{suffix}</span>
       </p>
-      <p className="mt-1 font-mono text-xs uppercase tracking-widest text-muted">
-        {label}
-      </p>
+      <p className="mt-2 text-sm leading-snug text-muted">{label}</p>
     </div>
   );
 }

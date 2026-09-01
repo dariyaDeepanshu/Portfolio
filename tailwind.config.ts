@@ -9,45 +9,30 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      colors: {
-        paper: "#FAFAFA",
-        ink: "#09090B",
-        accent: {
-          DEFAULT: "#2563EB",
-          soft: "#5B8CFF",
-          2: "#A855F7",
-        },
-      },
       fontFamily: {
-        display: ["var(--font-display)", "system-ui", "sans-serif"],
-        sans: ["var(--font-body)", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+        sans: ["var(--font-body)", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ["var(--font-body)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       maxWidth: {
-        page: "72rem",
+        page: "70rem",
+        prose: "44rem",
       },
-      animation: {
-        caret: "caret 1s step-end infinite",
-        float: "float 6s ease-in-out infinite",
-        "gradient-pan": "gradient-pan 6s ease infinite",
+      letterSpacing: {
+        tightish: "-0.015em",
       },
       keyframes: {
-        caret: {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0" },
+        "fade-in": {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
         },
-        float: {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-10px)" },
-        },
-        "gradient-pan": {
-          "0%, 100%": { backgroundPosition: "0% 50%" },
-          "50%": { backgroundPosition: "100% 50%" },
-        },
+      },
+      animation: {
+        "fade-in": "fade-in 0.4s ease both",
       },
     },
   },
-  plugins: [require("@tailwindcss/typography")],
+  plugins: [],
 };
 
 export default config;

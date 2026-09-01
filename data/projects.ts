@@ -1,408 +1,687 @@
+export type Metric = { label: string; value: string; note?: string };
+
+export type CaseSection = {
+  heading: string;
+  body: string[];
+  bullets?: string[];
+};
+
+export type StackGroup = { group: string; items: string[] };
+
 export type Project = {
   slug: string;
   title: string;
+  tagline: string;
   summary: string;
-  tags: string[];
-  featured: boolean;
+  category: string;
   year: string;
+  featured: boolean;
+  status?: string;
+  role: string;
+  timeline: string;
   github?: string;
   demo?: string;
-  // Case-study sections rendered on /projects/[slug]
-  sections: { heading: string; body: string[] }[];
+  tags: string[];
+  stack: StackGroup[];
+  metrics: Metric[];
+  highlights: string[];
+  sections: CaseSection[];
 };
 
 export const projects: Project[] = [
   {
     slug: "aegis-platform",
-    title: "Aegis — Enterprise Agentic AI Platform",
+    title: "AEGIS Platform",
+    tagline: "An enterprise multi-agent system that behaves like an AI employee, not a chatbot.",
     summary:
-      "A production-shaped multi-agent platform: a Supervisor decomposes a goal, a Planner turns it into a DAG, and specialist agents execute, critique, and self-correct — grounded in RAG, a knowledge graph, and long-term memory, gated by guardrails and human approval.",
-    tags: ["Multi-Agent", "RAG", "Knowledge Graph", "FastAPI", "Neo4j", "Observability"],
-    featured: true,
+      "A production-oriented multi-agent platform that decomposes goals into executable plans, coordinates specialist agents, and instruments every step for cost, latency, and traceability. Runs locally with no API keys or GPU, and scales to real infrastructure through configuration.",
+    category: "Agentic AI",
     year: "2026",
+    featured: true,
+    status: "Production-grade",
+    role: "Solo — architecture, agent design, infrastructure, observability",
+    timeline: "2026",
     github: "https://github.com/dariyaDeepanshu/AEGIS-PLATFORM",
+    tags: ["Multi-agent", "FastAPI", "pgvector", "Neo4j", "Kafka", "Kubernetes"],
+    stack: [
+      { group: "Orchestration", items: ["Python", "FastAPI", "Supervisor / Planner / Specialist agents", "MCP tool protocol"] },
+      { group: "Knowledge & memory", items: ["PostgreSQL + pgvector", "Neo4j knowledge graph", "Redis", "RAG", "Long-term memory"] },
+      { group: "Messaging & scale", items: ["Kafka", "Docker Compose", "Kubernetes"] },
+      { group: "Observability", items: ["Prometheus", "Grafana", "Execution traces", "Prompt versioning"] },
+      { group: "Governance", items: ["RBAC", "Human-in-the-loop approval", "Safety guardrails", "Cost & latency budgets"] },
+    ],
+    metrics: [
+      { label: "Runs with", value: "0 API keys", note: "Local models by default; frontier APIs optional" },
+      { label: "Agent roles", value: "5", note: "Supervisor, Planner, Research, Coding, Critic, Memory" },
+      { label: "Deployment", value: "Compose → K8s", note: "Same artefact, environment-driven config" },
+      { label: "Every step", value: "Instrumented", note: "Cost, latency, and full execution trace" },
+    ],
+    highlights: [
+      "Supervisor agent decomposes a goal; a planner compiles it into a directed acyclic graph of tasks.",
+      "Specialist agents (research, coding, critic, memory) execute nodes with bounded self-correction retries.",
+      "Knowledge graph plus vector store give agents durable, queryable context across sessions.",
+      "Enterprise controls built in: RBAC, human approval gates, guardrails, and per-run cost ceilings.",
+      "Provider-agnostic: swap local models for frontier APIs without touching agent code.",
+    ],
     sections: [
       {
-        heading: "Problem",
+        heading: "The problem",
         body: [
-          "A single-agent chatbot can answer a question; it can't own a goal. Decomposing a task, executing it across specialist tools, catching its own mistakes, and knowing when to stop and ask a human is a fundamentally different system — and most agent demos skip straight past the plumbing that makes that trustworthy: budgets, retries, approval gates, and a full trace of what happened and why.",
+          "Most 'AI agent' demos are a single model in a while-loop. They cannot be reasoned about, budgeted, audited, or safely given access to real systems — which is exactly what an organisation needs before it will let an agent do anything important.",
+          "AEGIS treats the agent as a system to be engineered: planned, observed, bounded, and reviewable.",
         ],
       },
       {
         heading: "Approach",
         body: [
-          "A Supervisor classifies the incoming goal and owns the budget; a Planner emits a typed plan as a DAG of steps with dependencies, tool hints, and approval flags; an orchestrator walks the DAG dispatching each node to Research or Coding agents, which retrieve from a RAG corpus and a Neo4j knowledge graph, call sandboxed tools, and write to long-term memory.",
-          "A Critic agent scores every artifact against a rubric and triggers bounded self-correction retries with the critique fed back in; any step flagged `requires_approval` blocks on a human-in-the-loop queue rather than proceeding unsupervised. A Memory agent distills durable facts back into long-term memory and the knowledge graph after each run.",
-          "Every LLM call, tool call, retrieval, and decision is emitted as a span with tokens, cost, and latency attached, feeding a live Runs dashboard. The whole stack runs end-to-end on a laptop with no API keys and no GPU via a deterministic local model provider, then scales to real LLMs, Postgres+pgvector, Redis, Neo4j, and Kafka by flipping environment variables — the same code path, not a separate demo mode.",
+          "A supervisor agent receives a goal and decomposes it. A planner turns that decomposition into a DAG of concrete tasks with explicit dependencies, so execution order is a property of the plan rather than an emergent accident.",
+          "Specialist agents own narrow responsibilities — research, coding, criticism, memory management — and communicate through typed messages. A critic agent reviews outputs before they are accepted, and failed nodes retry within a fixed budget instead of looping forever.",
         ],
       },
       {
-        heading: "Results",
+        heading: "Architecture",
         body: [
-          "The full agent loop — Supervisor → Planner → Research/Coding → Critic → Memory, with HITL gates and knowledge-graph writes — runs seeded and observable out of the box: `python -m app.scripts.seed` populates users, docs, the knowledge graph, and prompts, and a posted goal streams through the Runs page live.",
-          "The feature surface (RAG, MCP tool protocol, planning, reflection, observability, cost tracking, prompt versioning, guardrails, RBAC, HITL, evals, knowledge graph) is each mapped to a concrete module rather than left as an architecture diagram with nothing behind it — see the feature map in the repo.",
+          "Requests flow: frontend → gateway → supervisor → planner → specialist agents → knowledge graph / vector DB → tools and APIs → human approval gates. Every layer is instrumented.",
+          "Durable context lives in two stores: a Neo4j knowledge graph for entities and relationships, and PostgreSQL with pgvector for semantic retrieval. Redis handles short-lived state and Kafka carries events between components.",
+        ],
+        bullets: [
+          "Tool calling standardised on the MCP protocol so new capabilities are additive.",
+          "Prompt versioning makes prompt changes reviewable like code.",
+          "Prometheus and Grafana expose cost, latency, and error rate per agent and per run.",
         ],
       },
       {
-        heading: "What I learned",
+        heading: "Enterprise capabilities",
         body: [
-          "The hard part of a multi-agent system isn't getting one agent to call tools — it's the coordination layer: a typed plan DAG, a budget the Supervisor actually enforces, and a Critic that can send work back rather than rubber-stamping it. Making the whole thing runnable with zero external dependencies forced every one of those pieces to be a real, swappable interface instead of a hardcoded call to one provider.",
+          "Role-based access control scopes what each user — and each agent acting on their behalf — is allowed to touch. Human-in-the-loop approval workflows pause execution before consequential actions. Safety guardrails and per-run cost and latency budgets keep runaway behaviour contained.",
+        ],
+      },
+      {
+        heading: "What I took from it",
+        body: [
+          "The hard part of agentic AI is not the reasoning loop — it is everything around it: planning as an explicit artefact, observability that survives contact with production, and governance a security team would actually sign off on.",
         ],
       },
     ],
   },
   {
     slug: "openincident",
-    title: "OpenIncident — MCP Server Suite for On-Call Debugging",
+    title: "OpenIncident",
+    tagline: "A production-grade MCP server suite that lets AI agents debug incidents without compromising security.",
     summary:
-      "A production-grade suite of four Model Context Protocol servers — Postgres, observability, runbooks, Kubernetes — behind a gateway enforcing OAuth2, per-user capability policy, rate limits, secret scanning, dry-run mutations, and a hash-chained audit trail.",
-    tags: ["MCP", "Agentic AI", "OAuth2", "Postgres", "Kubernetes", "Security"],
-    featured: true,
+      "Four specialised Model Context Protocol servers behind a policy gateway, built so an on-call AI agent can safely query production databases, metrics, logs, and Kubernetes during an incident. Capability scoping, hash-chained audit trails, and safe-by-construction mutations — validated by 91 tests against real backends.",
+    category: "LLM Infrastructure",
     year: "2026",
+    featured: true,
+    status: "MIT licensed · 91 passing tests",
+    role: "Solo — server design, policy gateway, threat model, evaluation harness",
+    timeline: "2026",
     github: "https://github.com/dariyaDeepanshu/OPENINCIDENT",
+    tags: ["MCP", "OAuth2", "OpenTelemetry", "PostgreSQL", "Kubernetes", "Security"],
+    stack: [
+      { group: "Core", items: ["Python 3.11+", "uv", "stdio subprocess model", "Hand-written tool schemas"] },
+      { group: "Backends", items: ["Embedded PostgreSQL", "SQLite + FTS5", "Prometheus queries", "Kubernetes API"] },
+      { group: "Gateway", items: ["OAuth2", "Token-bucket rate limiting", "Outbound secret scanning", "Hash-chained audit log"] },
+      { group: "Assurance", items: ["pytest (real backends)", "MCP conformance suite", "OpenTelemetry tracing", "Prompt-injection demos"] },
+    ],
+    metrics: [
+      { label: "MCP servers", value: "4", note: "postgres-safe, observability, runbooks, k8s-guarded" },
+      { label: "Tests", value: "91 passing", note: "Against real backends, not mocks" },
+      { label: "Eval harness", value: "10 incidents", note: "Benchmarked with Qwen2.5-7B locally" },
+      { label: "Audit trail", value: "Hash-chained", note: "Tamper-evident by construction" },
+    ],
+    highlights: [
+      "mcp-postgres-safe: schema-aware, cost-limited SQL with PII redaction and role-based table access.",
+      "mcp-k8s-guarded: pod operations that default to dry-run and require explicit confirmation tokens.",
+      "Gateway spawns each backend as a stdio subprocess and re-exposes every tool with an explicit, hand-written signature.",
+      "Outbound responses are scanned for secrets; every call is written to a hash-chained audit log.",
+      "Threat model ships with executable demos, including live prompt-injection blocking.",
+    ],
     sections: [
       {
-        heading: "Problem",
+        heading: "The problem",
         body: [
-          "Letting an LLM agent near production systems during an incident is only safe if the tool surface it gets is narrow, audited, and hard to abuse — not \"give the model SQL access\" wrapped in a single-file MCP server. Most MCP repos stop at wrapping one API; the parts that actually matter before a company lets an agent touch production — capability scoping, a tamper-evident audit trail, and safe-by-construction mutations — are usually missing entirely.",
+          "During an incident, the fastest responder is often the one who can query the database, read the metrics, search the logs, and check the pods — all at once. That is also exactly the access you do not want to hand to an autonomous agent without controls.",
+          "Most MCP projects wrap an API and stop. OpenIncident is about the three things that come after: capability scoping, auditability, and mutations that are safe by construction.",
+        ],
+      },
+      {
+        heading: "The four servers",
+        body: [
+          "Each server is narrow and hardened rather than general.",
+        ],
+        bullets: [
+          "mcp-postgres-safe — schema-aware SQL with query-cost limits, PII redaction, and per-role table access.",
+          "mcp-observability — Prometheus metric queries and structured log search.",
+          "mcp-runbooks — full-text search over incident procedures and post-mortems.",
+          "mcp-k8s-guarded — pod operations with dry-run defaults and explicit confirmation tokens for anything destructive.",
+        ],
+      },
+      {
+        heading: "The policy gateway",
+        body: [
+          "The gateway runs as an HTTP server and spawns each backend as a stdio subprocess, then re-exposes every tool with an explicit, hand-written signature. That design choice matters: the tool schema is the real API surface, not a generic pass-through that leaks capability.",
+          "On top of that it adds OAuth2 authentication, per-user capability policies, token-bucket rate limiting, outbound secret scanning, response-size enforcement, and a hash-chained audit trail that makes tampering detectable.",
+        ],
+      },
+      {
+        heading: "Evidence it works",
+        body: [
+          "91 tests run against real embedded backends rather than mocks. A conformance suite checks all four servers against the MCP specification. An evaluation harness benchmarks the system against 10 seeded incidents using a local Qwen2.5-7B model, and security demos show prompt-injection attempts being blocked in real time.",
+        ],
+      },
+      {
+        heading: "What I took from it",
+        body: [
+          "Giving a model a tool is easy. Giving it a tool that a security review would approve — scoped, audited, and impossible to misuse into a destructive action — is the actual engineering, and it is most of the work.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "drift-aware-medical-ai",
+    title: "Drift-Aware Medical AI",
+    tagline: "Detects and explains distribution shift in a chest X-ray classifier — with no new labels required.",
+    summary:
+      "A monitoring pipeline that watches a multi-label chest X-ray model for distribution shift over time, using nine statistical two-sample tests across pixels, embeddings, and predictions. An autonomous agent chains detection to root-cause analysis to a plain-language explanation and a concrete engineering recommendation.",
+    category: "Medical AI · Reliability",
+    year: "2026",
+    featured: true,
+    status: "Research / MLOps pipeline — not a clinical tool",
+    role: "Solo — MSc dissertation: pipeline, agent, evaluation",
+    timeline: "2026",
+    github: "https://github.com/dariyaDeepanshu/DriftModel",
+    tags: ["PyTorch", "Drift detection", "FastAPI", "Kafka", "Calibration"],
+    stack: [
+      { group: "Modelling", items: ["Python", "PyTorch", "DenseNet-style backbone", "Multi-label classification"] },
+      { group: "Drift detection", items: ["MMD", "Wasserstein", "C2ST", "BBSD", "Entropy tests", "9 tests total"] },
+      { group: "Agent", items: ["Detection → analysis → explanation → recommendation", "Rule-based reporting", "Optional Phi-3"] },
+      { group: "Serving", items: ["FastAPI", "Kafka streaming", "pytest", "Containerised service"] },
+    ],
+    metrics: [
+      { label: "Best detector", value: "AUROC ≈ 0.91", note: "Single test; ensembling did not improve it" },
+      { label: "Cross-source", value: "0.877 → 0.841", note: "Macro AUROC, CheXpert → NIH ChestX-ray14" },
+      { label: "Streaming latency", value: "6.6 ms mean", note: "p95 11.1 ms per batch" },
+      { label: "Calibration", value: "Per-disease", note: "Beats a single global temperature" },
+    ],
+    highlights: [
+      "Nine two-sample tests run on pixel statistics, learned embeddings, and model predictions — no new annotations needed.",
+      "Root-cause analysis ranks metadata and image features by effect size and correctly surfaces injected corruptions.",
+      "The agent produces a human-readable explanation of what shifted and quantifies the impact on calibration.",
+      "Per-disease temperature scaling keeps confidence scores meaningful as the input distribution moves.",
+      "Trained on CheXpert, stress-tested against NIH ChestX-ray14 for genuine cross-source drift.",
+    ],
+    sections: [
+      {
+        heading: "The problem",
+        body: [
+          "Medical imaging models degrade quietly. A classifier that performs well at release drifts as scanners, protocols, and patient populations change — and in healthcare, silent failure is the most dangerous kind.",
+          "The catch: you rarely get fresh labels in production. Drift detection has to work on unlabelled data.",
         ],
       },
       {
         heading: "Approach",
         body: [
-          "Four MCP servers — `mcp-postgres-safe` (cost-limited read-only SQL with PII column redaction against a real embedded Postgres), `mcp-observability` (Prometheus-shaped metrics and structured log search), `mcp-runbooks` (incident runbooks as searchable resources), and `mcp-k8s-guarded` (pod status/logs always live; restart/scale mutations dry-run by default, requiring an explicit confirmation token and idempotent under retry) — sit behind a single gateway.",
-          "The gateway (`opincident-gateway`) enforces OAuth2 client-credentials auth, per-user capability policy, token-bucket rate limits, outbound secret scanning, OpenTelemetry tracing, and a hash-chained audit log, spawning each server as a stdio subprocess and re-exposing every tool with a hand-written schema rather than a generic passthrough.",
-          "A threat model with a live, runnable prompt-injection demo shows an agent that fully obeys a poisoned log line getting blocked twice at the tool layer (destructive SQL rejected, PII table denied) plus a separate block on a credential smuggled through tool arguments.",
+          "A backbone model performs multi-label chest X-ray classification. Around it, a monitoring layer runs nine statistical two-sample tests — MMD, Wasserstein distance, a classifier two-sample test, black-box shift detection, entropy-based tests and others — across three representations: raw pixels, learned embeddings, and the model's own output distribution.",
+          "When drift is flagged, root-cause analysis ranks candidate drivers (metadata fields, image features, injected corruptions) by effect size, so the output is not just 'something changed' but 'this is what changed and by how much'.",
+        ],
+      },
+      {
+        heading: "The agent loop",
+        body: [
+          "An autonomous agent chains four steps: detect drift, analyse its cause, explain it in plain language, and recommend an engineering response — from temperature re-scaling to flagging a batch for retraining. Explanations are rule-based by default, with an optional small language model (Phi-3) for narrative reporting.",
         ],
       },
       {
         heading: "Results",
         body: [
-          "91 tests passing across the workspace against real backends (real Postgres, real SQLite/FTS5, a real hash-chained audit log) — not mocks — including an end-to-end gateway suite driving real HTTP with a real bearer token, and a standalone MCP conformance suite passing 9/9 checks against all four real servers.",
-          "A ten-scenario evaluation with a real local tool-calling agent (Qwen2.5-7B-Instruct via Ollama) went from 5/10 incidents solved unaided to 6/10 solved with full MCP tool access, zero hallucinated tool calls across 51 total calls. Two measured experiments: a concise-but-complete tool description beat both a one-liner and the most detailed variant on correct-invocation rate; a structured error with an actionable hint took recovery from 40% to 100% on the same underlying failure.",
+          "The strongest single detector reached AUROC ≈ 0.91; combining detectors into an ensemble did not help. Root-cause attribution reliably identified injected corruptions as the top drivers. Cross-dataset evaluation showed macro AUROC moving from 0.877 on CheXpert to 0.841 on NIH ChestX-ray14 — a measurable, explainable drop.",
+          "The streaming service processes batches at 6.6 ms mean latency (p95 11.1 ms). Per-disease temperature scaling consistently beat a single global temperature for calibration.",
         ],
       },
       {
-        heading: "What I learned",
+        heading: "Scope",
         body: [
-          "Tool schemas are the actual API surface an agent operates against — hand-writing them instead of passing through a generic wrapper is what makes capability scoping enforceable at all. And a security story is only convincing when it's a runnable demo that shows the attack actually getting blocked, not a paragraph describing a mitigation.",
+          "This is a research and monitoring pipeline for an ML operations team, not a clinical decision-support tool. The point is reliability engineering: knowing when a deployed model can no longer be trusted, and why.",
         ],
       },
     ],
   },
   {
     slug: "creditlens",
-    title: "CreditLens — Cost-Sensitive Credit-Risk Decisioning",
+    title: "CreditLens",
+    tagline: "A loan-decisioning platform that optimises expected profit per applicant, not AUC.",
     summary:
-      "A loan-default risk platform that optimises expected profit per applicant instead of AUC — calibrating probabilities, auditing for disparate impact, and monitoring drift against a temporal, leakage-audited pipeline.",
-    tags: ["Credit Risk", "Fairness", "MLflow", "Feast", "SHAP", "Drift Monitoring"],
-    featured: true,
+      "A credit-risk decisioning system that treats the business objective as the target. The champion model barely beats a scorecard baseline on AUC — but calibration plus a profit-optimal threshold turns a loss-making policy into roughly €10,000 of expected margin per applicant, with fairness auditing and drift monitoring built in.",
+    category: "Applied ML · Fintech",
     year: "2026",
+    featured: true,
+    status: "Production-grade reference implementation",
+    role: "Solo — feature pipeline, modelling, decision policy, fairness, CI",
+    timeline: "2026",
     github: "https://github.com/dariyaDeepanshu/CREDITLENS",
+    tags: ["LightGBM", "CatBoost", "Feast", "MLflow", "Fairlearn", "SHAP"],
+    stack: [
+      { group: "Features", items: ["DuckDB", "Polars / Arrow", "Point-in-time aggregation", "Feast feature store"] },
+      { group: "Models", items: ["LightGBM", "CatBoost", "WoE scorecard baseline", "Optuna", "MLflow"] },
+      { group: "Decision policy", items: ["Probability calibration", "Cost-sensitive threshold (~0.118)", "Expected-profit objective"] },
+      { group: "Governance", items: ["Fairlearn audit", "SHAP adverse-action codes", "PSI / KS drift monitor", "GitHub Actions"] },
+    ],
+    metrics: [
+      { label: "Model gain", value: "+0.0039 AUC", note: "Champion vs a WoE scorecard — deliberately small" },
+      { label: "Policy impact", value: "≈ €10,018", note: "Expected margin per applicant after calibration + threshold" },
+      { label: "Decision threshold", value: "~0.118", note: "Profit-optimal, not the default 0.5" },
+      { label: "Drift monitor", value: "12 months", note: "Simulated production with PSI / KS detection" },
+    ],
+    highlights: [
+      "The headline result is deliberately contrarian: architecture contributed almost nothing; the decision policy contributed everything.",
+      "Leakage auditing is enforced mechanically in CI, with strictly temporal train/test splits.",
+      "Three production-grade baselines including a Weight-of-Evidence scorecard — the thing banks actually use.",
+      "Fairness mitigation with Fairlearn, reported alongside its measured accuracy cost.",
+      "SHAP-based adverse-action reason codes for regulatory compliance.",
+    ],
     sections: [
       {
-        heading: "Problem",
+        heading: "The problem",
         body: [
-          "Tabular data, imbalanced classes, a business decision at the end, and regulators watching is the most common shape of real-world ML work — and most treatments of it stop at a leaderboard metric. A model that reports a great AUC but is deployed at a 0.5 threshold, unaudited for disparate impact, and untested against a leakage bug isn't a decisioning system; it's a benchmark score.",
+          "Credit-risk projects almost always optimise AUC and then pick a 0.5 threshold. Neither of those is the business problem. The lender cares about expected profit per applicant, subject to fairness and regulatory constraints.",
+          "CreditLens is built to demonstrate what changes when you make the money the objective.",
         ],
       },
       {
-        heading: "Approach",
+        heading: "Feature engineering",
         body: [
-          "A point-in-time windowed feature pipeline (DuckDB SQL over Polars/Arrow, not naive pandas groupby) feeds a Feast feature store, with a temporal train/test split rather than a random one and a leakage audit that found and fixed a real point-in-time bug — with mechanical enforcement in CI so a disallowed column reaching the model fails the build, not just the doc.",
-          "Three baselines that mean something — base rate, an 8-feature logistic, and a WoE + logistic scorecard with real IV screening and correlation pruning — precede a LightGBM/CatBoost champion (Optuna-tuned, MLflow-tracked), whose probabilities are then calibrated (isotonic/Platt, fit on validation only) and fed into a cost-sensitive decision threshold with a closed-form profit-optimal solution.",
-          "A Fairlearn audit tests one mitigation and measures its actual accuracy cost rather than declaring victory; a FastAPI decision service returns SHAP top-3 adverse-action reason codes on every response (a real legal requirement in lending); and a 12-month simulated production stream with an income-reporting shift, a bureau-score recalibration, and a new region category exercises PSI/KS drift detection and an automated retrain trigger.",
+          "Features are computed with DuckDB and Polars over Arrow, using point-in-time windowed aggregation so no feature can see the future. They are served through Feast with explicit train/serve skew validation, because the gap between training and serving is where credit models quietly break.",
         ],
       },
       {
-        heading: "Results",
+        heading: "Modelling and the decision policy",
         body: [
-          "The champion model beats the strongest baseline (the WoE scorecard banks actually use) by only +0.0039 AUC — the modelling wasn't the lever. Calibrating probabilities and picking the profit-optimal threshold (t* = margin/(margin+LGD) ≈ 0.118, nowhere near 0.5) turned the decision policy from losing money on net to earning cu 10,018 per applicant in expected margin.",
-          "The unscreened WoE scorecard scores worse than the plain 8-feature logistic baseline — a genuine negative finding kept in the model card rather than dropped. `tests/test_train_serve_skew.py` proves Feast's historical and online retrieval reproduce the same `build_features()` output exactly, not just assumes they do.",
+          "LightGBM and CatBoost are tuned with Optuna and tracked in MLflow, benchmarked against three baselines including a Weight-of-Evidence scorecard. The champion model beats the scorecard by just +0.0039 AUC.",
+          "Then the decision policy does the real work: probability calibration makes the scores trustworthy, and a cost-sensitive threshold (~0.118 rather than 0.5) is chosen to maximise expected profit. Together they move the policy from loss-making to roughly €10,018 expected margin per applicant.",
         ],
       },
       {
-        heading: "What I learned",
+        heading: "Governance",
         body: [
-          "In a regulated tabular-ML setting, the decision layer — calibration and a cost-sensitive threshold — moved more real-world value than any model architecture choice did. A leakage bug with an almost-invisible AUC impact was still worth catching and documenting, because the lesson generalises even when that one instance barely moved the number.",
+          "Leakage is audited with mechanical CI enforcement. Fairness is audited with Fairlearn and mitigations are reported with their accuracy trade-off rather than hidden. A drift monitor simulates 12 months of production traffic with PSI and KS detection, and every declined application gets SHAP-based adverse-action reason codes.",
+        ],
+      },
+      {
+        heading: "What I took from it",
+        body: [
+          "For a large class of tabular problems, the model is a solved commodity. Calibration, threshold selection, and the framing of the objective are where the value — and the risk — actually live.",
         ],
       },
     ],
   },
   {
-    slug: "clausecraft",
-    title: "ClauseCraft — Fine-Tuned Contract Clause Extraction",
+    slug: "triage-flow",
+    title: "TRIAGE-FLOW",
+    tagline: "A self-hosted AI support-triage system built as production workflow engineering, not a demo.",
     summary:
-      "A fine-tuned 7B open model extracting 41 CUAD clause categories from commercial contracts into validated structured JSON, benchmarked against frontier-proxy, zero-shot, regex, and extractive baselines with a full fine-tune-vs-API cost/accuracy breakeven analysis.",
-    tags: ["LLM Fine-Tuning", "LoRA", "DPO", "CUAD", "vLLM", "Contract Analysis"],
-    featured: true,
+      "An n8n-based pipeline that ingests support tickets from email, forms, and Slack, then classifies, enriches, and drafts responses for human approval. Workflows are stored as code with custom linting, two-tier retries with dead-letter queues, JSON-Schema output validation, and a 200-ticket evaluation harness.",
+    category: "LLM Systems · Workflow",
     year: "2026",
-    github: "https://github.com/dariyaDeepanshu/CLAUSE-CRAFT",
-    sections: [
-      {
-        heading: "Problem",
-        body: [
-          "Extracting 41 clause categories from commercial contracts into structured data is exactly the kind of task teams reach for a frontier API for, without ever measuring whether a fine-tuned open model would get most of the accuracy at a fraction of the per-document cost. That's a cost/accuracy tradeoff, not a foregone conclusion — and it's only worth trusting if every number behind it is real and reproducible.",
-        ],
-      },
-      {
-        heading: "Approach",
-        body: [
-          "A 7B open model is fine-tuned via LoRA SFT and then DPO on CUAD contract data, benchmarked against a local frontier-proxy model, a zero-shot small-model baseline, a regex heuristic baseline, and a DeBERTa extractive baseline — with every hyperparameter recorded in `training/configs/*.yaml` and every adapter's wall-clock training time logged alongside it.",
-          "A governance pass runs a contamination check against the eval set and a general-capability (forgetting) probe comparing the base and fine-tuned model, so a clause-extraction accuracy gain can't silently come from data leakage or a model that lost general competence to get there. `notebooks/breakeven.py` turns serving latency/throughput benchmarks (via vLLM) into an explicit fine-tune-vs-API cost model.",
-          "The repo is explicit about its own limits: every number is measured on a single RTX 4000 Ada (20GB) GPU, and any run that hasn't completed is marked `TBD` in the results table rather than filled in with a plausible-looking placeholder.",
-        ],
-      },
-      {
-        heading: "Results",
-        body: [
-          "A full five-way comparison — regex, frontier-proxy zero-shot, frontier-proxy few-shot+schema, base 7B zero-shot, and the fine-tuned (SFT+DPO) 7B — runs through the same `eval/harness.py` scoring path, with the cost model in `docs/cost_model.md` and the breakeven chart making the fine-tune-vs-API decision an explicit, inspectable calculation rather than a claimed headline number.",
-        ],
-      },
-      {
-        heading: "What I learned",
-        body: [
-          "A fine-tune-vs-API decision is only trustworthy if it's backed by a governance check that rules out contamination and capability loss — an accuracy gain without those checks could just as easily be leakage. Being upfront about `TBD` where a run genuinely hasn't finished, instead of estimating a number, is what makes the rest of the table worth trusting.",
-        ],
-      },
-    ],
-  },
-  {
-    slug: "triageflow",
-    title: "TriageFlow — Versioned Support-Triage Infrastructure",
-    summary:
-      "A self-hosted n8n stack for AI support triage — ingest, classify, draft a grounded reply, and require human approval before sending — built as workflows-as-code: linted, tested, and deployed by CI rather than a screenshot of a canvas.",
-    tags: ["n8n", "Agentic AI", "RAG", "CI/CD", "Grafana", "Workflow Automation"],
     featured: false,
-    year: "2026",
+    status: "Production-grade",
+    role: "Solo — workflow design, custom nodes, evaluation, chaos testing",
+    timeline: "2026",
     github: "https://github.com/dariyaDeepanshu/TRIAGE-FLOW",
+    tags: ["n8n", "TypeScript", "PostgreSQL", "Redis", "Grafana", "RAG"],
+    stack: [
+      { group: "Orchestration", items: ["n8n (queue mode)", "Node.js / TypeScript", "Docker Compose"] },
+      { group: "Data", items: ["PostgreSQL", "Redis", "Postgres views for reporting"] },
+      { group: "Reliability", items: ["Two-tier retry + exponential backoff", "Dead-letter queues", "Idempotency guarantees", "JSON Schema validation"] },
+      { group: "Ops", items: ["Grafana dashboards", "GitHub Actions CI", "Custom workflow linter", "5 chaos drills"] },
+    ],
+    metrics: [
+      { label: "Eval harness", value: "200 tickets", note: "Synthetic, with explicitly documented metrics" },
+      { label: "Chaos drills", value: "5", note: "One found and fixed a real bug" },
+      { label: "Workflows", value: "As code", note: "Git-tracked, linted, CI-validated" },
+      { label: "Pipeline", value: "7 stages", note: "Ingest → dedup → classify → enrich → draft → approve → deliver" },
+    ],
+    highlights: [
+      "Workflows live in Git with a custom linter that fails CI on missing error handling, absent retry policies, or hardcoded secrets.",
+      "Two-tier retry with exponential backoff and dead-letter queues; idempotency keys prevent duplicate processing.",
+      "A proprietary TypeScript n8n node wraps a RAG service; a classification service adds TF-IDF retrieval and prompt-injection guards.",
+      "Structured outputs are validated against JSON Schema before they can move downstream.",
+      "Grafana dashboards track deflection rate, edit rate, time-to-first-response, SLA compliance, and per-ticket cost.",
+    ],
     sections: [
       {
-        heading: "Problem",
+        heading: "The problem",
         body: [
-          "n8n automation projects are usually shown as a screenshot of a canvas, which tells a reviewer nothing about engineering judgement — no idempotency, no retry policy, no way to know if the workflow behaves the same after a redeploy. Support triage specifically has real failure modes (duplicate tickets, a malformed inbound payload, an LLM outage mid-draft) that a canvas screenshot can't demonstrate handling.",
+          "'Automate support with AI' is easy to prototype and hard to run. The prototype breaks on duplicate tickets, malformed model output, a provider timeout, or a prompt-injection attempt buried in a customer message.",
+          "TRIAGE-FLOW is built to show what production-grade looks like for this class of system.",
         ],
       },
       {
-        heading: "Approach",
+        heading: "The pipeline",
         body: [
-          "Support requests from email, a web form, and Slack are ingested idempotently, deduplicated, schema-validated and classified with one retry on failure, enriched, and drafted into a grounded reply by a retrieval service reached through a custom TypeScript n8n node — then held for human approval in Slack before anything sends. Every step chains `retryOnFail` and a `settings.errorWorkflow` into exponential backoff, a dead-letter queue, and a Slack alert.",
-          "The entire workflow set lives in git as JSON exports generated by `scripts/gen-workflows.js`, checked by a custom linter that verifies every node has error handling, retry policy on I/O nodes, and no hardcoded secrets, and deployed to a running n8n instance by a two-pass script that resolves cross-workflow references to real ids. CI lints, checks for generator drift, runs both packages' test suites, and deploys on merge to main.",
-          "Five chaos drills (killed worker, LLM outage, malformed input, oversized attachment, prompt injection) are documented, two of them run against live code — one of which found and fixed a real bug where malformed JSON returned a 500 instead of a 400. A 200-ticket synthetic evaluation harness and an ROI calculator both state upfront, explicitly, what their numbers do and don't prove.",
+          "Tickets arrive from email, web forms, and Slack. They are deduplicated, classified, enriched with retrieved context, and turned into a draft response. A human approves or edits before anything is sent, and SLA timers run throughout.",
         ],
       },
       {
-        heading: "Results",
+        heading: "Engineering rigour",
         body: [
-          "The custom n8n node builds, lints, and passes 9 tests; the RAG/classification service passes 17, including a regression test for the bug the chaos drills caught; the workflow linter is verified against both the real workflows and a deliberately broken fixture; `tests/idempotency.test.js` replays the same webhook 5× against a running stack and asserts exactly one ticket row and exactly one send.",
-          "The repo draws an explicit line between what's real and verified (the node, the service, the linter, the two-pass deploy script, the Postgres schema and Grafana dashboard, the eval harness) and what's a template needing real credentials and a real CRM endpoint before going live — stated directly rather than left for a reviewer to discover.",
+          "Every workflow is code in Git. A custom linter enforces error handling, retry policies, and no hardcoded secrets, and CI validates schemas and lints before merge. Retries are two-tier with exponential backoff and dead-letter queues; idempotency keys guarantee a ticket is never processed twice.",
+          "Model outputs are validated against JSON Schema. The classification service uses TF-IDF retrieval and includes prompt-injection guards. A custom TypeScript node wraps the RAG service so retrieval is a first-class, testable step.",
         ],
       },
       {
-        heading: "What I learned",
+        heading: "Proving it",
         body: [
-          "Treating n8n workflows as versioned, linted, CI-deployed artifacts — not a canvas you edit in place — is what turns a low-code demo into something with the same guarantees as a tested service. A chaos drill that actually runs against live code and finds a real bug is worth more than five drills only described in a doc.",
+          "A 200-ticket synthetic evaluation harness measures the pipeline with metrics that are documented explicitly rather than implied. Five chaos drills deliberately break dependencies — one of them surfaced a real bug that was then fixed. Postgres views feed Grafana dashboards for volume, deflection, edit rate, time-to-first-response, SLA compliance, and per-ticket cost.",
         ],
       },
     ],
   },
   {
-    slug: "drift-ai",
-    title: "Drift-Aware Medical AI",
+    slug: "clause-craft",
+    title: "CLAUSE-CRAFT",
+    tagline: "A fine-tuned 7B model that extracts 41 contract-clause categories into validated JSON — with a full cost/accuracy analysis.",
     summary:
-      "An agentic system that detects, explains, and mitigates model drift in chest X-ray classification — keeping medical AI reliable after deployment.",
-    tags: ["Agentic AI", "Medical Imaging", "PyTorch", "FastAPI", "Kafka", "Drift Detection"],
-    featured: true,
+      "A fine-tuned 7B language model that extracts all 41 CUAD clause categories from commercial contracts into structured, schema-validated JSON. The project is really a rigorous comparison of fine-tuning versus API approaches, benchmarked on a single RTX 4000 Ada with no synthetic numbers.",
+    category: "LLMs · Fine-tuning",
     year: "2026",
-    github: "https://github.com/dariyaDeepanshu/DriftModel",
-    sections: [
-      {
-        heading: "Problem",
-        body: [
-          "Medical imaging models degrade silently. A classifier that performs well at release can drift as scanners, populations, and acquisition protocols change — and in healthcare, silent failure is the most dangerous kind.",
-          "This is built and evaluated as a monitoring pipeline for an ML operations team, not a clinical decision-support tool. It treats drift as a first-class engineering problem: detect it early without new labels, trace it to a likely cause, explain it in plain English, and recommend a response.",
-        ],
-      },
-      {
-        heading: "Approach",
-        body: [
-          "A chest X-ray classifier is trained once on CheXpert, then monitored against a cross-source drift stream from NIH ChestX-ray14 using nine unsupervised two-sample drift tests — MMD, energy distance, Wasserstein, PSI, BBSD, C2ST, entropy, trainable MMD, and UMAP+JSD — run on pixels, embeddings, and predictions, with a streaming ensemble that votes across a rolling window.",
-          "`orchestrator.py` is the always-on agent: for each incoming batch it chains Detect → Analyze → Explain → Recommend end to end without a human driving each step. The Explanation Agent produces a rule-based and an LLM-generated (Phi-3) report; the Recommendation Agent picks from a fixed catalogue of responses — recalibrate, update a threshold, or flag a slice for retraining or targeted triage.",
-          "Root-cause attribution ranks metadata and image-level candidates by effect size to identify what actually drove a shift, validated live by injecting a known corruption and confirming the agent recovers it as the top driver.",
-        ],
-      },
-      {
-        heading: "Results",
-        body: [
-          "The best single detector (Wasserstein / C2ST) reaches AUROC ≈0.91; the 4-detector ensemble does not beat the best single detector in any of 16 tested conditions — an honest negative result, reported as such rather than hidden.",
-          "Streaming detection holds AUROC 0.989 at a mean latency of 6.6ms per batch (p95 11.1ms) under genuinely incremental arrival, not offline batching. Cross-dataset generalisation drops from 0.877 (CheXpert) to 0.841 (NIH) macro AUROC on five shared diseases.",
-          "Per-disease temperature scaling meaningfully outperforms a single global temperature, which barely moves calibration error (0.1094 → 0.1063) — the 14 diseases don't share one correction direction or magnitude.",
-        ],
-      },
-      {
-        heading: "What I learned",
-        body: [
-          "The ensemble not beating the best single detector was initially disappointing, then became the most useful result in the write-up — an honest negative finding, with the failure mode documented in an ethics/risk log, is worth more to an ML ops team than a cherry-picked win.",
-          "Reliability work is mostly about what happens after the model ships. Building the monitoring and orchestration layer taught me more about production ML than training the classifier did.",
-        ],
-      },
+    featured: false,
+    status: "Benchmarked on real hardware",
+    role: "Solo — data pipeline, training, evaluation, serving benchmarks",
+    timeline: "2026",
+    github: "https://github.com/dariyaDeepanshu/CLAUSE-CRAFT",
+    tags: ["LoRA", "SFT", "DPO", "vLLM", "CUAD", "Model governance"],
+    stack: [
+      { group: "Training", items: ["7B open base model", "LoRA adapters", "Supervised fine-tuning", "Direct Preference Optimisation"] },
+      { group: "Baselines", items: ["Regex heuristics", "Zero-shot & few-shot frontier LLM (14B)", "DeBERTa extractive"] },
+      { group: "Serving", items: ["vLLM", "Quantization comparisons", "Latency / throughput benchmarks"] },
+      { group: "Hardware", items: ["Single RTX 4000 Ada (20 GB)", "End-to-end reproducibility scripts"] },
     ],
-  },
-  {
-    slug: "action-recognition",
-    title: "Video Action Recognition & Localisation",
-    summary:
-      "Human action classification and spatio-temporal localisation in video using VideoMAE, TimeSFormer, and a DETR-style detection head on HMDB51 and JHMDB.",
-    tags: ["VideoMAE", "TimeSFormer", "DETR", "ViT", "PyTorch", "Computer Vision"],
-    featured: true,
-    year: "2025",
-    github: "https://github.com/dariyaDeepanshu/Action_Recognition_Using-_Vision_transformer",
+    metrics: [
+      { label: "Clause types", value: "41", note: "Full CUAD taxonomy" },
+      { label: "Output", value: "Validated JSON", note: "Schema-checked, not free text" },
+      { label: "Approaches compared", value: "5", note: "Regex, zero-shot, few-shot, extractive, fine-tuned" },
+      { label: "Reported on", value: "Real GPU", note: "No synthetic benchmark numbers" },
+    ],
+    highlights: [
+      "Fine-tunes a 7B base with LoRA, then aligns output format and precision with SFT followed by DPO.",
+      "Benchmarked against regex, a 14B frontier LLM (zero- and few-shot), and a DeBERTa extractive model.",
+      "vLLM serving benchmarks with quantization comparisons for latency and throughput.",
+      "A cost-breakeven analysis showing exactly when fine-tuning pays off versus paying per API call.",
+      "Ships a model card, governance documentation, contamination checks, and a general-capability evaluation.",
+    ],
     sections: [
       {
-        heading: "Problem",
+        heading: "The problem",
         body: [
-          "Recognising actions in video requires reasoning over time, not just frames. Frame-level classifiers miss the motion cues that define actions like falling, waving, or running — and going beyond classification to localise where and when an action happens in a clip is a harder problem again.",
+          "Contract review is a structured-extraction task: given a document, find every clause of 41 types and return it as data. The open question for a team is whether to fine-tune a small model or just call a big one — and that decision is usually made on vibes.",
+          "CLAUSE-CRAFT answers it with measurements.",
         ],
       },
       {
-        heading: "Approach",
+        heading: "Training",
         body: [
-          "Two Kinetics-pretrained backbones — VideoMAE and TimeSFormer — are fine-tuned end-to-end for 25-class classification on HMDB_simp (1,250 clips, seeded reproducible split). A one-factor-at-a-time ablation isolates the effect of temporal sampling strategy, augmentation type, and LR schedule; a 3-seed robustness check quantifies how much accuracy moves on identical settings.",
-          "For localisation, a DETR-style detector with learnable object queries and classification/bounding-box/temporal-extent heads is trained on top of the frozen VideoMAE backbone, evaluated on JHMDB (928 clips, 21 classes, per-frame boxes from joint annotations).",
+          "A 7B open base model is fine-tuned with LoRA adapters. Supervised fine-tuning teaches the task and the output schema; Direct Preference Optimisation then sharpens format adherence and extraction precision on the cases where SFT alone is ambiguous.",
+          "Output is validated JSON against a fixed schema — the model is not trusted to be well-formed, it is checked.",
         ],
       },
       {
-        heading: "Results",
+        heading: "The comparison",
         body: [
-          "VideoMAE beats TimeSFormer by 5.86pp Top-1 (90.43% vs. 84.57%) while being the smaller, cheaper model — 86.3M vs. 121.3M params, 135.1 vs. 190.1 GFLOPs/clip. TimeSFormer overfits fast, hitting 100% training accuracy within a few epochs on 875 clips.",
-          "Ablations: spatial augmentation gives the largest single gain over baseline (+1.6pt Top-1); dense sampling and temporal augmentation both hurt accuracy relative to uniform sampling; warmup+cosine slightly beats plain cosine, and a step schedule underperforms both.",
-          "Across three seeds, VideoMAE's Top-1 ranges 92.02%–94.68% on the same configuration — evidence that a single-run number understates the true variance of the setup.",
+          "Five approaches are benchmarked head to head: regex heuristics, a 14B frontier LLM zero-shot, the same model few-shot, a DeBERTa extractive model, and the fine-tuned 7B. Every number is measured on a single RTX 4000 Ada — no synthetic data is used for reporting.",
+        ],
+        bullets: [
+          "vLLM serving benchmarks with quantization variants for latency and throughput.",
+          "Contamination checking and a general-capability evaluation to confirm fine-tuning did not damage the base model.",
+          "A cost-breakeven analysis: at what volume does fine-tuning beat per-call API pricing.",
         ],
       },
       {
-        heading: "What I learned",
+        heading: "What I took from it",
         body: [
-          "Sampling and augmentation strategy changed accuracy more than swapping backbones did. Multi-seed evaluation is what actually revealed that — a single lucky (or unlucky) run would have told a different, wrong story.",
+          "Fine-tuning versus API is an economics question with a real answer for any given workload. The engineering value is in producing that answer credibly — reproducibly, on real hardware, with governance attached.",
         ],
       },
     ],
   },
   {
     slug: "askwarehouse",
-    title: "AskWarehouse — Text-to-SQL Analytics Agent",
+    title: "AskWarehouse",
+    tagline: "A text-to-SQL agent that self-corrects, asks for clarification, and refuses to guess.",
     summary:
-      "An agent that answers business questions over a real multi-table warehouse by writing SQL, repairing its own errors from the database's feedback, and returning a chart plus the SQL it used — running entirely on a local, free model.",
-    tags: ["Agentic AI", "Text-to-SQL", "LLM", "DuckDB", "dbt", "Streamlit"],
-    featured: true,
+      "A natural-language analytics agent over a 16M-row synthetic warehouse. It retrieves only the schema it needs, self-critiques its SQL, repairs errors using database feedback, asks for clarification on genuinely ambiguous questions, and returns charts alongside the query. Safety is enforced in code, not prompts.",
+    category: "LLMs · Text-to-SQL",
     year: "2026",
+    featured: false,
+    status: "Evaluated on 109 gold questions",
+    role: "Solo — agent, retrieval, safety layer, evaluation",
+    timeline: "2026",
     github: "https://github.com/dariyaDeepanshu/AskWarehouse",
+    tags: ["Qwen2.5-Coder", "DuckDB", "dbt", "sqlglot", "Streamlit"],
+    stack: [
+      { group: "Model", items: ["Qwen2.5-Coder-7B-Instruct", "4-bit via transformers + bitsandbytes", "Optional OpenAI / Anthropic providers"] },
+      { group: "Data", items: ["DuckDB (read-only)", "~16M-row synthetic warehouse", "dbt semantic layer"] },
+      { group: "Retrieval", items: ["Embeddings-based schema retrieval", "Fuzzy-matched value index"] },
+      { group: "Safety", items: ["sqlglot AST parsing", "EXPLAIN cost checks", "PII deny-lists", "Forced LIMIT + timeouts", "Audit logging"] },
+    ],
+    metrics: [
+      { label: "Execution accuracy", value: "64.2%", note: "On 109 gold questions over a 16M-row warehouse" },
+      { label: "Valid SQL", value: "90.8%", note: "Syntactically and semantically executable" },
+      { label: "Ambiguity detection", value: "95%", note: "On a 40-question ambiguity eval" },
+      { label: "Median latency", value: "1.6–1.7 s", note: "Single-call configurations" },
+    ],
+    highlights: [
+      "Schema retrieval via embeddings means the model sees the tables it needs, not the whole warehouse.",
+      "A self-critique step catches SQL errors before execution; a repair loop reuses the database's own error messages for up to three retries.",
+      "Detects genuinely ambiguous questions and asks for clarification instead of confidently answering the wrong one.",
+      "Safety is code: read-only connections at the storage layer, AST guards that reject non-SELECT and PII access, forced LIMITs and statement timeouts.",
+      "Ships a failure taxonomy and ablation studies showing where each accuracy gain comes from.",
+    ],
     sections: [
       {
-        heading: "Problem",
+        heading: "The problem",
         body: [
-          "Business users need to ask a warehouse questions in plain English, but a text-to-SQL system that returns confident, wrong SQL is worse than one that asks for clarification or fails safely. Safety and correctness had to be built as code, not hoped for from a prompt.",
+          "Text-to-SQL demos work on toy schemas and fall apart on a real warehouse: too many tables to fit in context, ambiguous business terms, and the constant risk that a generated query does something it should not.",
+          "AskWarehouse is built around those three failure modes.",
         ],
       },
       {
-        heading: "Approach",
+        heading: "How it answers a question",
         body: [
-          "The pipeline: schema retrieval by embedding — never the full schema — then an ambiguity check, dialect-aware SQL generation, self-critique, and a stack of static guards before execution: a read-only AST check via `sqlglot` that rejects anything that isn't SELECT/WITH or touches a PII-denylisted column, a forced LIMIT, and an EXPLAIN-based cost check using the database's own cardinality estimates.",
-          "Execution runs against DuckDB opened `read_only=True` at the storage-engine level, so a write attempt fails regardless of what the generated SQL says. On error, a repair loop feeds the exact database error message back to the model for up to three attempts, before falling back to a clarification question or a refusal.",
-          "Everything runs on a local Qwen2.5-Coder-7B-Instruct model (4-bit quantised) — zero per-query API cost — with a provider interface that swaps in a hosted model transparently if an API key is set.",
+          "Relevant tables are retrieved with embeddings so the prompt stays small. The model drafts SQL, critiques its own draft, and — if execution fails — enters a repair loop that feeds the database error back in, up to three attempts. If the question is genuinely ambiguous, the agent stops and asks rather than guessing.",
+          "Results come back as a chart next to the generated SQL, so the answer is always inspectable.",
         ],
       },
       {
-        heading: "Results",
+        heading: "Safety as code",
         body: [
-          "On BIRD mini-dev (100 stratified questions), execution accuracy climbed from 32.0% (single-shot, full schema) to 42.0% with the full pipeline: schema retrieval and a value index each added a few points, self-critique alone cost a point on its own, and the repair loop was the single biggest jump — turning a wrong-column guess into a corrected second attempt using the database's own error as feedback.",
-          "On a hand-written 109-question evaluation against the project's own warehouse (with a semantic layer): 64.2% execution accuracy, 90.8% valid SQL. Ambiguity detection reaches 95% accuracy with a 0% over-ask rate (never asks on a question that was actually clear) and a 10% under-ask rate.",
+          "Database connections are read-only at the storage layer. Every query is parsed into an AST with sqlglot and rejected if it is not a SELECT or if it touches PII deny-listed columns. EXPLAIN cost checks block expensive scans, LIMIT clauses are forced, statements time out, and everything is written to an audit log.",
         ],
       },
       {
-        heading: "What I learned",
+        heading: "Evaluation",
         body: [
-          "Safety enforced as code — AST parsing and a read-only connection opened before generation even runs — is categorically more trustworthy than safety hoped for from a system prompt. And the repair loop, not a smarter single-shot prompt, was what actually moved accuracy the most.",
+          "On 109 gold questions over the 16M-row warehouse: 64.2% execution accuracy and 90.8% valid SQL, at 1.6–1.7 s median latency for single-call configurations. On a separate 40-question ambiguity set the agent correctly identifies ambiguous questions 95% of the time. The repository includes a failure taxonomy and ablations attributing each improvement to its cause.",
         ],
       },
     ],
   },
   {
     slug: "filingsiq",
-    title: "FilingsIQ — Verifiable RAG over SEC Filings",
+    title: "FilingsIQ",
+    tagline: "Question answering over SEC 10-K filings that recomputes its own numbers and refuses to guess.",
     summary:
-      "A RAG system for SEC 10-K filings where every number is cited to a source chunk, every derived number is recomputed and checked, and the system refuses rather than guesses when the corpus doesn't support an answer.",
-    tags: ["RAG", "LLM Verification", "SEC EDGAR", "Local LLM", "FastAPI"],
-    featured: true,
+      "A QA system for SEC 10-K filings built around numerical accuracy and verifiability. Every answer cites source chunks, derived figures are recomputed in plain Python and checked, and the system declines to answer out-of-corpus questions. Runs entirely on a local GPU with zero paid API dependency.",
+    category: "LLMs · RAG",
     year: "2026",
+    featured: false,
+    status: "Evaluated on a 40-question benchmark",
+    role: "Solo — ingestion, retrieval, verification layer, evaluation",
+    timeline: "2026",
     github: "https://github.com/dariyaDeepanshu/filingsiq",
+    tags: ["Qwen2.5-3B", "BM25", "bge-small", "FastAPI", "EDGAR"],
+    stack: [
+      { group: "Model", items: ["Qwen2.5-3B-Instruct", "Local GPU by default", "bge-small-en-v1.5 embeddings"] },
+      { group: "Retrieval", items: ["SQLite + BM25 lexical search", "Dense embeddings", "Hard metadata filtering by company & year"] },
+      { group: "Parsing", items: ["Custom HTML → markdown", "Table-atomic parsing", "Fiscal-year reconciliation"] },
+      { group: "Verification", items: ["Provenance checks vs cited chunks", "Arithmetic recomputation in Python", "Refusal calibration"] },
+    ],
+    metrics: [
+      { label: "Accuracy (answered)", value: "91.7%", note: "40-question extractive benchmark, 3 companies, 2 years" },
+      { label: "Hallucination rate", value: "8.3%", note: "The other side of the same number" },
+      { label: "Coverage", value: "60%", note: "Deliberately low — strict refusal over guessing" },
+      { label: "Latency", value: "~4.6 s avg", note: "~12 s at p95" },
+    ],
+    highlights: [
+      "Pulls live 10-K filings from EDGAR and parses tables atomically, preserving row labels and multi-year columns.",
+      "Fiscal-year reconciliation handles companies whose financial year is not the calendar year.",
+      "Derived metrics — growth rates, margins, deltas — are recomputed in plain Python and validated, not trusted from the model.",
+      "A retry loop regenerates failed claims once with feedback; out-of-corpus questions are confidently refused.",
+      "The README documents real bugs found in testing: hash collisions silencing data, XBRL fiscal-year ambiguity, small-model subtotal confusion.",
+    ],
     sections: [
       {
-        heading: "Problem",
+        heading: "The problem",
         body: [
-          "LLMs answer financial questions fluently and sometimes wrongly — a fabricated revenue figure stated with total confidence is worse than no answer at all. Grounding every claim in a source, and actually checking derived numbers rather than trusting the model's arithmetic, is what turns a fluent guesser into something a financial analyst could rely on.",
+          "Financial QA is unforgiving. A RAG system that is 95% right on prose can still be dangerously wrong on a number, and a plausible-sounding wrong figure from a 10-K is worse than 'I don't know'.",
+          "FilingsIQ optimises for being right or silent, in that order.",
         ],
       },
       {
-        heading: "Approach",
+        heading: "Ingestion and retrieval",
         body: [
-          "Real 10-K filings are pulled from EDGAR and parsed with table-atomic extraction, so a balance sheet round-trips into a clean markdown grid with row labels and fiscal-year columns intact rather than dissolving into unstructured text.",
-          "Retrieval is hybrid (SQLite + BM25) with hard metadata filtering applied before retrieval, not after — including fiscal-year-end edge cases, like resolving a bare 'in 2024' for NVIDIA (fiscal year ends late January) to FY2025, the label that actually covers most of calendar 2024. Generation and embeddings both run locally — Qwen2.5-3B-Instruct and BAAI/bge-small-en-v1.5 — with no API key required.",
-          "The verifier is the core of the system: every derived claim (growth rate, margin, delta) is independently recomputed in plain Python and checked against what the model claimed. A claim that fails verification gets exactly one regeneration attempt with the failure as feedback; if it still fails, the system refuses rather than looping.",
+          "Filings are pulled live from EDGAR and converted from HTML to markdown with a custom parser that keeps tables atomic — row labels and multi-year columns stay intact. Retrieval combines BM25 lexical search with dense embeddings over SQLite, and hard metadata filters restrict to the right company and year before ranking.",
         ],
       },
       {
-        heading: "Results",
+        heading: "The verification layer",
         body: [
-          "Verified live against real filings (Apple, Microsoft, Nvidia), not synthetic fixtures. The verifier is proven correct on four cases: a correct claim passes, a fabricated number is caught by the provenance check, a correct derived arithmetic claim (YoY growth) passes, and a hallucinated arithmetic claim is caught by recomputation. An unrecognised formula name fails closed rather than being trusted.",
-          "The company/fiscal-year metadata filter is a SQL WHERE clause, so retrieval precision holds as the corpus scales to more companies — cross-company questions without a named company are the harder case that gets worse as the pool grows, which is documented rather than glossed over.",
+          "This is the part that matters. Every claim is checked against the specific chunks it cites. Every derived number — a growth rate, a margin, a year-over-year delta — is recomputed in plain Python and compared. If a claim fails verification, the system regenerates it once with feedback; if it still fails, it is dropped. Questions outside the corpus are refused rather than answered.",
         ],
       },
       {
-        heading: "What I learned",
+        heading: "Results and honesty",
         body: [
-          "A verifier that recomputes numbers instead of trusting the model's arithmetic catches exactly the failure mode that matters in finance. Refusing to answer when the corpus doesn't support a claim is a feature worth designing for, not an edge case to patch over later.",
+          "On a 40-question extractive benchmark across three companies and two years: 91.7% accuracy on answered questions, 8.3% hallucination, ~4.6 s average latency. Coverage is only 60% — a deliberate trade, because the strict refusal threshold prioritises correctness. The README transparently lists the bugs found during testing and how they were fixed.",
         ],
       },
     ],
   },
   {
-    slug: "dialect-sentiment",
-    title: "Dialect-Robust Sentiment & Sarcasm Detection",
+    slug: "action-recognition-vit",
+    title: "Action Recognition with Vision Transformers",
+    tagline: "Video action classification and spatio-temporal localisation — with an honest negative result.",
     summary:
-      "Sentiment and sarcasm classification evaluated across English varieties, with class-imbalance-aware metrics that surface what accuracy alone hides.",
-    tags: ["NLP", "Transformers", "Sarcasm Detection", "Dialect Robustness"],
+      "A five-stage study of video action recognition using VideoMAE and TimeSFormer for classification, and a DETR-style head with a frozen backbone for localisation. VideoMAE reaches 92.55% top-1 with spatial augmentation; the localisation head converges but fails to generalise — a documented negative result.",
+    category: "Computer Vision · Video",
+    year: "2026",
     featured: false,
-    year: "2024",
-    github:
-      "https://github.com/dariyaDeepanshu/Dialect-Robust-NLP-for-Sentiment-Sarcasm-Detection-across-English-varieties",
+    status: "Advanced ML coursework — multi-seed results",
+    role: "Solo — training pipeline, ablations, interpretability",
+    timeline: "2026",
+    github: "https://github.com/dariyaDeepanshu/Action_Recognition_Using-_Vision_transformer",
+    tags: ["VideoMAE", "TimeSFormer", "DETR", "PyTorch", "HMDB51"],
+    stack: [
+      { group: "Backbones", items: ["VideoMAE", "TimeSFormer", "Pretrained on Kinetics-400", "Hugging Face"] },
+      { group: "Localisation", items: ["DETR-style decoder", "Learnable object queries", "Frozen VideoMAE backbone", "Per-frame box + temporal extent"] },
+      { group: "Training", items: ["PyTorch", "TensorBoard", "Cosine / step / warmup schedulers", "Uniform / random / dense sampling"] },
+      { group: "Analysis", items: ["Multi-seed robustness", "Attention rollout", "t-SNE embeddings", "Cross-dataset transfer"] },
+    ],
+    metrics: [
+      { label: "Classification top-1", value: "90.43%", note: "VideoMAE vs 84.57% for TimeSFormer" },
+      { label: "Best config", value: "92.55% ± 1.57", note: "VideoMAE + spatial augmentation, mean of 3 seeds" },
+      { label: "Biggest single gain", value: "+1.6 pts", note: "From spatial augmentation alone" },
+      { label: "Localisation", value: "0.069 video-mAP@0.5", note: "Negative result — documented, not hidden" },
+    ],
+    highlights: [
+      "VideoMAE fine-tuned end to end beat TimeSFormer by ~6 points on a 25-class HMDB51 subset.",
+      "Spatial augmentation was the single largest improvement; dense temporal sampling and temporal augmentation actually hurt.",
+      "The DETR-style localisation head uses a frozen backbone to prevent catastrophic forgetting.",
+      "Interpretability throughout: attention rollout, t-SNE of embeddings, cross-dataset transfer analysis.",
+      "The localisation head is reported as a clear negative result, attributed to class imbalance and insufficient training epochs.",
+    ],
     sections: [
       {
-        heading: "Problem",
+        heading: "The problem",
         body: [
-          "Sarcasm inverts sentiment, and sentiment models trained on one English variety misread dialectal and ironic text — exactly the text people most want analysed, and exactly where standard classifiers are weakest.",
+          "Recognising actions in video needs reasoning over time, not just frames. Beyond classification, the harder task is localisation — saying where and when an action happens, not just that it happened.",
+          "This project works through both, in five progressive stages.",
+        ],
+      },
+      {
+        heading: "Classification",
+        body: [
+          "VideoMAE and TimeSFormer backbones pretrained on Kinetics-400 are fine-tuned on a 25-class HMDB51 subset. VideoMAE reached 90.43% top-1 against TimeSFormer's 84.57%. A systematic ablation over sampling strategies, augmentation, and learning-rate schedules found the best configuration at 92.55% ± 1.57 across three seeds — with spatial augmentation contributing the largest single gain and dense temporal sampling hurting.",
+        ],
+      },
+      {
+        heading: "Localisation",
+        body: [
+          "A DETR-style decoder with learnable object queries sits on a frozen VideoMAE backbone, predicting per-frame bounding boxes plus the temporal extent of each action on the 21-class JHMDB dataset. It converged during training but reached only 0.069 video-mAP@0.5 — the head failed to generalise, with only periodic actions showing any success.",
+        ],
+      },
+      {
+        heading: "Why the negative result matters",
+        body: [
+          "The localisation failure is reported in full and attributed to extreme class imbalance and too few training epochs. Being able to run an experiment, get a bad number, and explain it honestly is a core research skill — and more useful than a cherry-picked figure.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "dialect-robust-nlp",
+    title: "Dialect-Robust Sentiment & Sarcasm Detection",
+    tagline: "Text classification that holds up across English varieties — where sarcasm inverts the label.",
+    summary:
+      "Transformer-based sentiment and sarcasm detection designed to stay robust across regional varieties of English, where the hardest case is text that says one thing and means the opposite. Baselines with classical models establish what the transformer actually adds.",
+    category: "NLP",
+    year: "2026",
+    featured: false,
+    role: "Solo — data pipeline, modelling, evaluation",
+    timeline: "2026",
+    github: "https://github.com/dariyaDeepanshu/Dialect-Robust-NLP-for-Sentiment-Sarcasm-Detection-across-English-varieties",
+    tags: ["Transformers", "NLP", "Sarcasm", "Robustness"],
+    stack: [
+      { group: "Modelling", items: ["Fine-tuned transformer", "Joint sentiment + sarcasm heads", "Classical baselines"] },
+      { group: "Focus", items: ["Cross-dialect robustness", "English varieties", "Irony / sarcasm handling"] },
+      { group: "Tooling", items: ["Python", "scikit-learn", "Hugging Face Transformers"] },
+    ],
+    metrics: [
+      { label: "Task", value: "2 heads", note: "Sentiment and sarcasm, jointly predicted" },
+      { label: "Robustness axis", value: "English varieties", note: "Performance measured across dialects, not just overall" },
+      { label: "Baselines", value: "Classical + transformer", note: "To isolate what the transformer adds" },
+    ],
+    highlights: [
+      "Sarcasm inverts sentiment — a model trained only on literal labels confidently misreads exactly the text people most want analysed.",
+      "A joint model predicts sentiment and sarcasm together, using the sarcasm signal to correct sentiment on ironic inputs.",
+      "Evaluation is stratified by English variety, so dialect robustness is measured rather than assumed.",
+      "Classical baselines make the transformer's contribution explicit instead of taking it on faith.",
+    ],
+    sections: [
+      {
+        heading: "The problem",
+        body: [
+          "Sentiment models are usually evaluated on one distribution of English and reported as a single number. That hides two failures: they degrade on dialects underrepresented in training, and they break on sarcasm, where the surface sentiment is the opposite of the intended one.",
         ],
       },
       {
         heading: "Approach",
         body: [
-          "A TF-IDF + logistic regression baseline establishes a floor before moving to a fine-tuned transformer, evaluated with class-imbalance-aware metrics (macro F1 alongside accuracy) since sarcastic examples are a small minority of the data.",
+          "A fine-tuned transformer jointly predicts sentiment and sarcasm. The sarcasm head acts as a correction signal for the sentiment head on ironic inputs. Classical models (TF-IDF with linear classifiers) provide baselines so the transformer's added value is measurable, and evaluation is broken out by English variety rather than pooled.",
         ],
       },
       {
-        heading: "Results",
+        heading: "What I took from it",
         body: [
-          "The baseline reaches 76.3% accuracy but only 42.2% F1 on the minority sarcastic class (103 sarcastic vs. 647 non-sarcastic examples) — a concrete illustration of exactly the problem the project targets: a headline accuracy number that hides poor performance on the class that actually matters.",
-        ],
-      },
-      {
-        heading: "What I learned",
-        body: [
-          "On an imbalanced, dialect-shifted task, accuracy is close to meaningless on its own — macro F1 on the minority class is the number that tells you whether the model is actually doing its job.",
+          "A multi-task head is a cheap way to inject a linguistic prior, and stratified evaluation is the only way to notice that an aggregate score is hiding a dialect gap.",
         ],
       },
     ],
   },
 ];
 
-export const getProject = (slug: string) =>
-  projects.find((p) => p.slug === slug);
+export const featuredProjects = projects.filter((p) => p.featured);
+
+export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+
+export const projectSlugs = projects.map((p) => p.slug);

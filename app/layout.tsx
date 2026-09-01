@@ -1,32 +1,42 @@
 import type { Metadata } from "next";
-import { Inter, Sora, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { SmoothScroll } from "@/components/smooth-scroll";
-import { Cursor } from "@/components/cursor";
-import { CommandPalette } from "@/components/command-palette";
-import { ScrollProgress } from "@/components/scroll-progress";
-import { NoiseOverlay } from "@/components/noise-overlay";
 import { site } from "@/data/site";
 import "./globals.css";
 
-const display = Sora({ subsets: ["latin"], variable: "--font-display" });
-const body = Inter({ subsets: ["latin"], variable: "--font-body" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
+const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
     default: `${site.name} — ${site.role}`,
-    template: `%s — ${site.name}`,
+    template: `%s · ${site.name}`,
   },
   description: site.tagline,
+  keywords: [
+    "AI Engineer",
+    "Machine Learning Engineer",
+    "LLM",
+    "RAG",
+    "Computer Vision",
+    "MLOps",
+    "Deepanshu Dariya",
+  ],
+  authors: [{ name: site.name }],
+  creator: site.name,
   openGraph: {
     title: `${site.name} — ${site.role}`,
     description: site.tagline,
     url: site.url,
     siteName: site.name,
+    locale: "en_GB",
     type: "website",
   },
   twitter: {
@@ -34,17 +44,18 @@ export const metadata: Metadata = {
     title: `${site.name} — ${site.role}`,
     description: site.tagline,
   },
+  alternates: { canonical: site.url },
 };
 
-const personJsonLd = {
+const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: site.name,
   jobTitle: site.role,
+  email: site.email,
   url: site.url,
-  email: `mailto:${site.email}`,
   address: { "@type": "PostalAddress", addressLocality: site.location },
-  sameAs: [site.links.github, site.links.linkedin].filter(Boolean),
+  sameAs: [site.links.github, site.links.linkedin, site.links.twitter],
 };
 
 export default function RootLayout({
@@ -55,20 +66,23 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${display.variable} ${body.variable} ${mono.variable} font-sans antialiased`}
+        className={`${body.variable} ${mono.variable} font-sans antialiased`}
       >
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <SmoothScroll />
-          <Cursor />
-          <ScrollProgress />
-          <NoiseOverlay />
-          <CommandPalette />
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-accent-solid focus:px-4 focus:py-2 focus:text-sm focus:text-accent-fg"
+          >
+            Skip to content
+          </a>
           <Navbar />
-          <main className="min-h-screen">{children}</main>
+          <main id="main" className="min-h-screen">
+            {children}
+          </main>
           <Footer />
         </ThemeProvider>
       </body>

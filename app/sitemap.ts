@@ -1,23 +1,22 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/data/site";
-import { projects } from "@/data/projects";
-import { getAllPosts } from "@/lib/blog";
+import { projectSlugs } from "@/data/projects";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = [
-    "",
-    "/about",
-    "/experience",
-    "/skills",
-    "/projects",
-    "/writing",
-    "/credentials",
-    "/resume",
-    "/contact",
-  ];
+  const now = new Date();
+  const pages = ["", "/about", "/projects", "/skills", "/resume", "/contact"];
   return [
-    ...pages.map((p) => ({ url: `${site.url}${p}` })),
-    ...projects.map((p) => ({ url: `${site.url}/projects/${p.slug}` })),
-    ...getAllPosts().map((p) => ({ url: `${site.url}/writing/${p.slug}` })),
+    ...pages.map((p) => ({
+      url: `${site.url}${p}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: p === "" ? 1 : 0.7,
+    })),
+    ...projectSlugs.map((slug) => ({
+      url: `${site.url}/projects/${slug}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
   ];
 }

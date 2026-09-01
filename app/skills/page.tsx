@@ -1,41 +1,44 @@
 import type { Metadata } from "next";
 import { Section } from "@/components/section";
 import { Reveal } from "@/components/reveal";
-import { TiltCard } from "@/components/tilt-card";
 import { skillGroups } from "@/data/skills";
 
 export const metadata: Metadata = {
   title: "Skills",
   description:
-    "AI, computer vision, LLMs, backend, MLOps, and cloud technologies.",
+    "Languages, ML and deep learning, LLMs and agents, computer vision, MLOps, backend, and cloud.",
 };
 
 export default function SkillsPage() {
   return (
-    <div className="pt-16">
-      <Section eyebrow="skills" title="The tools I build with.">
-        <div className="grid gap-6 md:grid-cols-2">
+    <div className="pt-12">
+      <Section
+        eyebrow="Skills"
+        title="The tools, and what they're for."
+        lead="Grouped by what they do rather than by hype. Everything here has shipped in a real project — the case studies show where."
+      >
+        <div className="grid gap-5 md:grid-cols-2">
           {skillGroups.map((group, i) => (
-            <Reveal key={group.id} delay={i * 70}>
-              <TiltCard className="h-full">
-                <article className="glass group h-full rounded-2xl p-6 transition-shadow duration-300 hover:shadow-[0_16px_50px_-20px_rgb(var(--accent)/0.3)] sm:p-8">
-                  <p className="font-mono text-xs text-accent">{`0${i + 1}`}</p>
-                  <h2 className="font-display mt-2 text-xl font-semibold">
-                    {group.title}
-                  </h2>
-                  <p className="mt-1 text-sm text-muted">{group.note}</p>
-                  <ul className="mt-5 flex flex-wrap gap-2">
-                    {group.items.map((item) => (
-                      <li
-                        key={item}
-                        className="rounded-full border border-line px-3 py-1.5 font-mono text-xs text-muted transition-colors hover:border-transparent hover:bg-accent-solid hover:text-white"
-                      >
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              </TiltCard>
+            <Reveal key={group.id} delay={Math.min(i, 3) * 50}>
+              <article className="h-full rounded-xl border border-line bg-card p-6 sm:p-7">
+                <div className="flex items-baseline gap-3">
+                  <span className="font-mono text-xs text-accent">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h2 className="text-base font-semibold">{group.title}</h2>
+                </div>
+                <p className="mt-2 text-sm text-muted">{group.note}</p>
+                <ul className="mt-5 flex flex-wrap gap-1.5">
+                  {group.items.map((item) => (
+                    <li
+                      key={item}
+                      className="rounded border border-line px-2 py-1 font-mono text-[11px] text-muted"
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </article>
             </Reveal>
           ))}
         </div>
