@@ -51,9 +51,9 @@ All content lives in `data/` — you should never need to touch a component:
 
 1. **`data/site.ts`** — set `url` to your real domain (used by Open Graph, the OG
    image, canonical URLs, and the sitemap). Double-check `email` and `links`.
-2. **`public/resume.pdf`** — drop your PDF here so the Résumé page's *Download PDF*
-   button works. Until then, the *Print / Save as PDF* button prints the on-page
-   résumé.
+2. **`public/Deepanshu_Dariya_Resume.pdf`** — the résumé PDF. The `/resume` route
+   redirects here, and every *Download résumé* link points at it via
+   `site.links.resume`. Swap the file (keep the name, or update `site.links.resume`).
 3. Review the numbers in `stats` and every project's `metrics` — they should match
    what your GitHub READMEs actually claim.
 4. Add real `period` dates to `education` if you want exact years shown.
@@ -73,5 +73,5 @@ components/          navbar, footer, section, reveal, reading-progress,
                     case-nav, project-card/-filter, stat-counter, theme-toggle
 data/               all content
 lib/                small helpers (slugify)
-public/             resume.pdf (add this), images
+public/             Deepanshu_Dariya_Resume.pdf, images
 ```

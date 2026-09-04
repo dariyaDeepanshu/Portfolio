@@ -27,7 +27,7 @@ export const site = {
     linkedin: "https://www.linkedin.com/in/dariyadeepanshu",
     twitter: "https://twitter.com/dariyadeepanshu",
     email: "mailto:deepanshu.dariya@vitapstudent.ac.in",
-    resume: "/resume.pdf",
+    resume: "/Deepanshu_Dariya_Resume.pdf",
   },
 };
 
