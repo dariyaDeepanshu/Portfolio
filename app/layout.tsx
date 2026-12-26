@@ -55,7 +55,7 @@ const jsonLd = {
   email: site.email,
   url: site.url,
   address: { "@type": "PostalAddress", addressLocality: site.location },
-  sameAs: [site.links.github, site.links.linkedin, site.links.twitter],
+  sameAs: [site.links.github, site.links.linkedin],
 };
 
 export default function RootLayout({

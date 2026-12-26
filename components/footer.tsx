@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Github, Linkedin, Mail, Twitter } from "lucide-react";
+import { Github, Linkedin, Mail } from "lucide-react";
 import { site } from "@/data/site";
 
 const nav = [
@@ -50,9 +50,6 @@ export function Footer() {
               </a>
               <a href={site.links.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-[rgb(var(--fg))]">
                 <Linkedin size={15} /> LinkedIn
-              </a>
-              <a href={site.links.twitter} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-[rgb(var(--fg))]">
-                <Twitter size={15} /> Twitter
               </a>
               <a href={site.links.email} className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-[rgb(var(--fg))]">
                 <Mail size={15} /> Email

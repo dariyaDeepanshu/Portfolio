@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Github, Linkedin, Mail, MapPin, Twitter } from "lucide-react";
+import { Github, Linkedin, Mail, MapPin } from "lucide-react";
 import { Section } from "@/components/section";
 import { Reveal } from "@/components/reveal";
 import { site } from "@/data/site";
@@ -21,7 +21,7 @@ const channels = [
   {
     icon: Linkedin,
     label: "LinkedIn",
-    value: "in/dariyadeepanshu",
+    value: "in/deepanshu-dariya-424a64227",
     href: site.links.linkedin,
   },
   {
@@ -29,12 +29,6 @@ const channels = [
     label: "GitHub",
     value: "dariyaDeepanshu",
     href: site.links.github,
-  },
-  {
-    icon: Twitter,
-    label: "Twitter / X",
-    value: "@dariyadeepanshu",
-    href: site.links.twitter,
   },
 ];
 

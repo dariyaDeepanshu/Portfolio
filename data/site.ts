@@ -11,10 +11,10 @@ export const site = {
     open: true,
     text: "Open to AI/ML Engineer roles, internships, and freelance work",
   },
-  email: "deepanshu.dariya@vitapstudent.ac.in",
+  email: "deepanshudariya128@gmail.com",
   location: "Guildford, United Kingdom",
   // Used for Open Graph, sitemap, canonical URLs. Update after deploying.
-  url: "https://dariyadeepanshu.dev",
+  url: "https://www.deepanshudariya.com",
   focusAreas: [
     "Agentic AI",
     "LLMs & RAG",
@@ -24,9 +24,8 @@ export const site = {
   ],
   links: {
     github: "https://github.com/dariyaDeepanshu",
-    linkedin: "https://www.linkedin.com/in/dariyadeepanshu",
-    twitter: "https://twitter.com/dariyadeepanshu",
-    email: "mailto:deepanshu.dariya@vitapstudent.ac.in",
+    linkedin: "https://www.linkedin.com/in/deepanshu-dariya-424a64227",
+    email: "mailto:deepanshudariya128@gmail.com",
     resume: "/Deepanshu_Dariya_Resume.pdf",
   },
 };
@@ -40,13 +39,13 @@ export const stats = [
 
 export const education = [
   {
-    period: "2024 — present",
+    period: "Feb 2026 — Feb 2028 (expected)",
     title: "MSc Artificial Intelligence",
     org: "University of Surrey — Guildford, United Kingdom",
     note: "Dissertation on drift detection and reliability in medical imaging models.",
   },
   {
-    period: "2020 — 2024",
+    period: "Sep 2021 — Sep 2025",
     title: "B.Tech, Computer Science & Engineering",
     org: "VIT-AP University — Andhra Pradesh, India",
     note: "Specialisation in AI & Machine Learning. Foundations in algorithms, systems, and mathematics.",
